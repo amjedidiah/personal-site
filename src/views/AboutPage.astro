@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import CurrentWork from '../components/CurrentWork.astro';
 import CountUp from '../components/CountUp.astro';
 import '../styles/motion.css';
 import { getCurrent } from '../data/current';
@@ -66,10 +65,6 @@ const newTab = t.meta.newTab;
           {section.paragraphs.map((paragraph) => <p set:html={fill(paragraph, storyValues)} />)}
         </section>
       ))}
-      <section class="story-section">
-        <h2>{about.now}</h2>
-        <CurrentWork />
-      </section>
     </div>
 
     <aside class="proof-rail" aria-label={about.proofLabel}>
@@ -79,6 +74,11 @@ const newTab = t.meta.newTab;
       <div class="proof-item"><CountUp value={3} /><span>{about.proof.continents}</span></div>
     </aside>
   </div>
+
+  <section class="about-recommendations" id="recommendations">
+    <h2>{t.testimonials.aboutTitle}</h2>
+    <Testimonials items={testimonials} />
+  </section>
 
   <section class="about-experience" id="experience">
     <h2>{about.experienceTitle}</h2>
@@ -95,11 +95,6 @@ const newTab = t.meta.newTab;
         </li>
       ))}
     </ol>
-  </section>
-
-  <section class="about-recommendations" id="recommendations">
-    <h2>{t.testimonials.aboutTitle}</h2>
-    <Testimonials items={testimonials} />
   </section>
 
   <section class="about-proof">

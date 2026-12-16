@@ -27,16 +27,15 @@ export default defineConfig({
   // github-dark-default keeps comments at AA contrast (github-dark's are 3:1).
   markdown: { shikiConfig: { theme: 'github-dark-default' } },
   // Content Security Policy, emitted as a <meta> on every page with a hash for
-  // each inline script and style. The site loads nothing from other origins
-  // except the GitHub API (availability status). Inline style *attributes*
-  // (Shiki code blocks, a few layout values) are allowed through style-src-attr
-  // only, so <style> elements still need a hash. frame-ancestors can't be set
+  // each inline script and style. The site loads nothing from other origins.
+  // Inline style *attributes* (Shiki code blocks, a few layout values) are
+  // allowed through style-src-attr only, so <style> elements still need a hash. frame-ancestors can't be set
   // from a <meta>; vercel.json sends it as a header with the other headers.
   security: {
     csp: {
       directives: [
         "default-src 'self'",
-        "connect-src 'self' https://api.github.com",
+        "connect-src 'self'",
         // data: for the blurred placeholders shown while project images load.
         "img-src 'self' data:",
         "font-src 'self'",

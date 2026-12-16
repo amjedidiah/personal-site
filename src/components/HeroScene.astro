@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import portrait from '../assets/me.webp';
-import ProductionFlow from './ProductionFlow.astro';
 
 const portraitTrace = 'M4 82V4H82M398 4H476V82M476 398V476H398M82 476H4V398';
 
@@ -35,7 +34,6 @@ const portraitImage = {
     <path class="portrait-trace-ink" pathLength="100" d={portraitTrace} />
   </svg>
 </div>
-<ProductionFlow />
 </div>
 
 <style>

@@ -32,7 +32,7 @@ export const experienceClients: ExperienceClient[] = [
   },
   {
     name: 'GoMyCode',
-    note: { en: 'instructor · 4 cohorts', fr: 'formateur · 4 promotions' },
+    note: { en: 'instructor · 4\u00a0cohorts', fr: 'formateur · 4\u00a0promotions' },
     href: 'https://gomycode.com/',
     logo: '/brands/gomycode-mark.png',
     logoAlt: 'GoMyCode',
@@ -70,6 +70,3 @@ export const experienceClients: ExperienceClient[] = [
     credential: true,
   },
 ];
-
-/** Work and contributions, for the experience grid. */
-export const experienceWork = experienceClients.filter((client) => !client.credential);

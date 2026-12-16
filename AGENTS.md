@@ -12,7 +12,7 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 
 Run tests with `bun test` (there is no `test` script). Routes use `trailingSlash: 'never'`, so in dev `/fr/` 404s; use `/fr`.
 
-The home page's availability line is read live from GitHub issue #1 (first paragraph of its body). When the services on offer change, update that issue and `src/data/current.ts` together.
+Availability and the AI app review offer live in `src/data/current.ts` (shown on the About page). Update it when the services on offer change.
 
 ## Commits
 

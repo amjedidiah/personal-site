@@ -62,18 +62,11 @@ const en = {
   },
   backToTop: { label: 'Back to top', short: 'top' },
   toc: { label: 'On this page', overview: 'Overview' },
-  productionFlow: {
-    context: 'Payment flow · illustration',
-    steps: ['Request', 'Validate', 'Payment', 'Confirm'],
-    note: 'This is not a live transaction.',
-  },
   diagram: {
     gwela: 'One session. Shared context.',
     books: 'Reading becomes a shared experience.',
     note: 'Concept diagram',
   },
-  currentWork: (work: string, description: string, research: string) =>
-    `I’m building ${work}, ${description}, and researching ${research}.`,
   testimonials: {
     homeTitle: 'what clients say',
     aboutTitle: 'recommendations',
@@ -127,13 +120,10 @@ const en = {
     inquirySubject: 'Project inquiry',
     inquiryMessage: 'Hi Jedidiah, I’d like to discuss an app, payment integration or workflow improvement. Here’s what I’m working on: ',
     caseFocus: { 'cocktail-book-club': 'Mobile · community', gwela: 'Collaborative AI' } as Record<string, string>,
-    sections: { now: 'now', build: 'what I build', work: 'featured work', writing: 'featured articles', experience: 'experience', contact: 'work together' },
+    sections: { build: 'what I build', work: 'featured work', writing: 'featured articles', experience: 'experience', contact: 'work together' },
     logoStrip: 'Worked with, contributed to and certified by',
     workHistory: 'Full work history',
     seenIn: 'See it in',
-    availability: 'Availability',
-    statusReviewed: 'Status last reviewed',
-    refreshStatus: 'Refresh status',
     readCaseStudy: (title: string) => `Read ${title} case study`,
     role: 'Role',
     proof: 'Proof',
@@ -191,7 +181,6 @@ const en = {
         ],
       },
     ],
-    now: 'now',
     proofLabel: 'Selected proof',
     factsTitle: 'at a glance',
     facts: {
@@ -470,18 +459,11 @@ const fr: Dictionary = {
   },
   backToTop: { label: 'Retour en haut', short: 'haut' },
   toc: { label: 'Sur cette page', overview: 'Aperçu' },
-  productionFlow: {
-    context: 'Flux de paiement · illustration',
-    steps: ['Requête', 'Validation', 'Paiement', 'Confirmation'],
-    note: 'Il ne s’agit pas d’une transaction réelle.',
-  },
   diagram: {
     gwela: 'Une session. Un contexte partagé.',
     books: 'La lecture devient une expérience partagée.',
     note: 'Schéma de principe',
   },
-  currentWork: (work, description, research) =>
-    `Je développe ${work}, ${description}, et j’étudie ${research}.`,
   testimonials: {
     homeTitle: 'ce qu’en disent mes clients',
     aboutTitle: 'recommandations',
@@ -536,13 +518,10 @@ const fr: Dictionary = {
     inquirySubject: 'Demande de projet',
     inquiryMessage: 'Bonjour Jedidiah, j’aimerais discuter d’une application, d’une intégration de paiement ou de l’amélioration d’un workflow. Voici mon projet\u00a0: ',
     caseFocus: { 'cocktail-book-club': 'Mobile · communauté', gwela: 'IA collaborative' },
-    sections: { now: 'en ce moment', build: 'ce que je construis', work: 'projets phares', writing: 'articles à la une', experience: 'expérience', contact: 'travaillons ensemble' },
+    sections: { build: 'ce que je construis', work: 'projets phares', writing: 'articles à la une', experience: 'expérience', contact: 'travaillons ensemble' },
     logoStrip: 'Expériences, contributions et certification',
-    workHistory: 'Full work history', // TODO(fr)
+    workHistory: 'Tout mon parcours',
     seenIn: 'À voir dans',
-    availability: 'Disponibilité',
-    statusReviewed: 'Statut vérifié le',
-    refreshStatus: 'Actualiser le statut',
     readCaseStudy: (title) => `Lire l’étude de cas ${title}`,
     role: 'Rôle',
     proof: 'Preuve',
@@ -600,7 +579,6 @@ const fr: Dictionary = {
         ],
       },
     ],
-    now: 'en ce moment',
     proofLabel: 'Preuves choisies',
     factsTitle: 'en bref',
     facts: {

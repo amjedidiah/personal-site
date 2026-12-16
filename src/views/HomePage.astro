@@ -3,28 +3,26 @@ import Base from '../layouts/Base.astro';
 import HeroScene from '../components/HeroScene.astro';
 import ProjectDiagram from '../components/ProjectDiagram.astro';
 import '../styles/motion.css';
-import CurrentWork from '../components/CurrentWork.astro';
 import ProgressiveImage from '../components/ProgressiveImage.astro';
-import { getCurrent } from '../data/current';
 import { getProfile } from '../data/profile';
 import { getExternalPosts, getPosts } from '../lib/blog';
 import { imagePlaceholders } from '../data/image-placeholders';
 import { pickHomeFeaturedArticles } from '../lib/home-featured-articles';
 import { coverThumbnail } from '../lib/cover-paths';
-import { experienceClients, experienceWork } from '../data/experience-clients';
+import { experienceClients } from '../data/experience-clients';
 import { getProjects } from '../lib/projects';
 import { intlLocale, localePath, toLocale } from '../i18n/config';
 import { useTranslations } from '../i18n/ui';
 import { serviceNode } from '../lib/structured-data';
 import Testimonials from '../components/Testimonials.astro';
-import { clientTestimonials } from '../data/testimonials';
+import PullQuote from '../components/PullQuote.astro';
+import { clientTestimonials, featuredTestimonial } from '../data/testimonials';
 import { ArrowRight, ArrowUpRight, CreditCard, MonitorSmartphone, Smartphone, Sparkles } from '@lucide/astro';
 import { capabilities } from '../data/capabilities';
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const home = t.home;
-const current = getCurrent(locale);
 const profile = getProfile(locale);
 const href = (path: string) => localePath(locale, path);
 
@@ -56,8 +54,6 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
   fullBleed
   structuredData={Astro.site ? [serviceNode(Astro.site, locale)] : []}
 >
-  <!-- The availability status is fetched from GitHub as the page loads. -->
-  <link slot="head" rel="preconnect" href="https://api.github.com" crossorigin="anonymous" />
   <!-- HERO -->
   <section class="hero hero-frame" aria-labelledby="hero-title">
     <div class="hero-frame-inner">
@@ -89,7 +85,7 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
   <section class="logo-strip" aria-labelledby="logo-strip-title">
     <div class="constrained logo-strip-inner">
       <h2 id="logo-strip-title" class="logo-strip-label">{home.logoStrip}</h2>
-      <ul class="logo-strip-list">
+      <ul class="logo-strip-list" tabindex="0" aria-labelledby="logo-strip-title">
         {experienceClients.map((c) => (
           <li>
             <img
@@ -105,18 +101,28 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
               height="28"
               decoding="async"
             />
-            <span>{c.name}</span>
+            <span class="logo-strip-name">{c.name}</span>
+            <span class="logo-strip-note">{c.note[locale]}</span>
           </li>
         ))}
       </ul>
+      <a href={href('/about#experience')} class="logo-strip-more">{home.workHistory} <ArrowRight size={14} strokeWidth={1.8} aria-hidden="true" /></a>
     </div>
   </section>
+
+  <!-- One client's words up front; the rest wait near the contact band. -->
+  {featuredTestimonial && (
+    <section class="quote-band" aria-label={t.testimonials.projectLabel}>
+      <div class="constrained">
+        <PullQuote item={featuredTestimonial} />
+      </div>
+    </section>
+  )}
 
   <!-- WHAT I BUILD: what someone can hire for, in plain words, with proof. -->
   <section class="build-section home-band" aria-labelledby="build-title">
     <div class="constrained">
       <div class="section-label section-label--plain">
-        <span class="section-number" aria-hidden="true">01</span>
         <h2 id="build-title">{home.sections.build}</h2>
       </div>
       <ul class="build-grid">
@@ -140,37 +146,10 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
     </div>
   </section>
 
-  <!-- 01 — NOW -->
-  <section class="now-section" data-nav-surface="surface" aria-labelledby="now-title" data-home-current>
-    <div class="constrained">
-      <div class="section-label section-label--plain">
-        <span class="section-number" aria-hidden="true">02</span>
-        <h2 id="now-title">{home.sections.now}</h2>
-      </div>
-      <div class="now-panel">
-        <div class="now-primary">
-          <CurrentWork class="now-lede" />
-        </div>
-        <div class="current-signals" data-current-signals>
-          <article class="current-signal" id="current-availability" aria-busy="false">
-            <span class="signal-label">{home.availability}</span>
-            <strong class="availability" data-current-availability data-available="true"><span class="availability-dot" aria-hidden="true"></span><span data-current-availability-label>{current.availability}</span></strong>
-            <span class="signal-detail" data-current-availability-detail>{current.availabilityDetail}</span>
-          </article>
-        </div>
-      </div>
-      <div class="current-toolbar">
-        <p class="current-reviewed" data-current-status role="status" aria-atomic="true">{home.statusReviewed} <time datetime={current.reviewedAt}>{new Date(`${current.reviewedAt}T00:00:00Z`).toLocaleDateString(intlLocale[locale], { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</time></p>
-        <button class="current-refresh" type="button" data-current-refresh aria-controls="current-availability" hidden>{home.refreshStatus}</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 02 — FEATURED WORK -->
+  <!-- FEATURED WORK -->
   <section class="work-section home-band" aria-labelledby="work-title">
     <div class="constrained">
       <div class="section-label section-label--plain">
-        <span class="section-number" aria-hidden="true">03</span>
         <h2 id="work-title">{home.sections.work}</h2>
       </div>
       <div class="featured-work">
@@ -189,6 +168,7 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
               {caseFocus[p.id] && <p class="featured-focus">{caseFocus[p.id]}</p>}
               <p class="featured-description">{p.data.description}</p>
               <dl class="featured-facts">
+                {p.data.metric && <div><dt>{t.projectMeta.highlight}</dt><dd>{p.data.metric}</dd></div>}
                 {p.data.role && <div><dt>{home.role}</dt><dd>{p.data.role}</dd></div>}
                 {p.data.evidence && <div><dt>{home.proof}</dt><dd>{p.data.evidence}</dd></div>}
               </dl>
@@ -219,7 +199,6 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
   <section class="writing-section home-band" aria-labelledby="writing-title">
     <div class="constrained">
       <div class="section-label section-label--plain">
-        <span class="section-number" aria-hidden="true">04</span>
         <h2 id="writing-title">{home.sections.writing}</h2>
       </div>
       <!-- Described, not named, so "opens in a new tab" stays out of the headings. -->
@@ -267,60 +246,13 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
     </div>
   </section>
 
-  <!-- 03 — EXPERIENCE -->
-  <section class="clients-section home-band" data-nav-surface="surface" aria-labelledby="experience-title">
-    <div class="constrained">
-      <div class="section-label section-label--plain">
-        <span class="section-number" aria-hidden="true">05</span>
-        <h2 id="experience-title">{home.sections.experience}</h2>
-      </div>
-      <p class="experience-summary">{home.experienceSummary(profile.yearsExperience, profile.developersMentored)}</p>
-      <ul class="experience-grid">
-        {experienceWork.map((c, index) => (
-          <li>
-            <a
-              class="experience-card"
-              href={c.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={`--experience-entry: ${index * 15}%`}
-            >
-              <svg class="experience-connection" viewBox="0 0 160 24" fill="none" aria-hidden="true">
-                <path class="experience-track" d="M0 12H160" />
-                <path class="experience-ink" d="M0 12H160" pathLength="100" />
-                <circle class="experience-node" cx="80" cy="12" r="4" />
-              </svg>
-              <img
-                class:list={[
-                  'experience-logo',
-                  c.logoShape === 'wordmark' && 'experience-logo--wordmark',
-                  c.logoShape === 'mark' && 'experience-logo--mark',
-                  c.logoShape === 'gdg' && 'experience-logo--gdg',
-                ]}
-                src={c.logo}
-                alt={c.name ? '' : c.logoAlt}
-                width="112"
-                height="28"
-                loading="lazy"
-                decoding="async"
-              />
-              <strong>{c.name}</strong>
-              <span>{c.note[locale]}</span>
-              <span class="visually-hidden">{t.meta.newTab}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
   <!-- RECOMMENDATIONS -->
   <section class="testimonials-section home-band" aria-labelledby="testimonials-title">
     <div class="constrained">
       <div class="section-label section-label--plain">
         <h2 id="testimonials-title">{t.testimonials.homeTitle}</h2>
       </div>
-      <Testimonials items={clientTestimonials} />
+      <Testimonials items={clientTestimonials.filter((item) => item.id !== featuredTestimonial?.id)} />
     </div>
   </section>
 
@@ -341,6 +273,7 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
             <span>{home.ctaProof[2]}</span>
           </p>
           <p class="cta-lede">{home.ctaLede}</p>
+          <p class="cta-record">{home.experienceSummary(profile.yearsExperience, profile.developersMentored)}</p>
         </div>
         <div class="cta-actions">
           <svg class="contact-route" viewBox="0 0 248 64" fill="none" aria-hidden="true">
@@ -366,19 +299,18 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
 </Base>
 
 <style>
-  .hero, .now-section, .home-band {
+  .hero, .home-band {
     --home-muted: color-mix(in srgb, var(--dim) 80%, var(--fg));
   }
-  .hero ::selection, .now-section ::selection, .home-band ::selection {
+  .hero ::selection, .home-band ::selection {
     background: var(--accent);
     color: var(--bg);
   }
   .hero-lede, .featured-description, .writing-description, .cta-lede { text-wrap: pretty; }
-  .now-section, .home-band { overflow-wrap: anywhere; }
-  .hero a, .home-band a, .now-section a, .current-refresh { touch-action: manipulation; }
-  .hero a:hover, .home-band a:hover, .now-section a:hover { opacity: 1; }
-  .hero a:focus-visible, .home-band a:focus-visible, .now-section a:focus-visible,
-  .current-refresh:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+  .home-band { overflow-wrap: anywhere; }
+  .hero a, .home-band a { touch-action: manipulation; }
+  .hero a:hover, .home-band a:hover { opacity: 1; }
+  .hero a:focus-visible, .home-band a:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
   .home-empty { color: var(--home-muted); font: 1rem/1.65 var(--font-sans); }
   /* hero */
   .hero {
@@ -459,29 +391,6 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
     padding: 0 var(--gutter);
   }
 
-  /* now */
-  .now-section {
-    margin-bottom: 0;
-    padding: clamp(2rem, 4.5vw, 2.85rem) 0;
-    background: var(--bg);
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-  }
-  .now-section .section-label--plain {
-    margin-bottom: 1rem;
-  }
-  .now-section .section-label--plain::after {
-    display: none;
-  }
-  .now-section .section-label--plain h2 {
-    flex: none;
-  }
-  .section-number {
-    font: 500 .75rem/1 var(--font-mono);
-    color: var(--accent);
-    letter-spacing: .04em;
-    flex-shrink: 0;
-  }
   .section-label h2 {
     min-width: 0;
     max-width: 100%;
@@ -490,145 +399,21 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
     letter-spacing: .07em;
     text-transform: uppercase;
   }
-  .now-panel {
-    view-timeline: --now-panel block;
-    display: grid;
-    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
-    gap: clamp(1rem, 2.5vw, 1.75rem);
-    align-items: stretch;
-    padding-block: .35rem;
-  }
-  .now-primary {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: .55rem;
-    min-width: 0;
-  }
-  .now-primary :global(.now-lede) {
-    margin: 0;
-    max-width: 36ch;
-    color: var(--fg);
-    font: 500 clamp(1.08rem, 1.9vw, 1.32rem)/1.5 var(--font-sans);
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
-  .now-primary :global(.now-lede a) {
-    color: inherit;
-    background: linear-gradient(var(--accent), var(--accent)) left bottom / var(--flow-position) .12em no-repeat;
-    text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--fg) 28%, transparent);
-    text-underline-offset: .18em;
-    transition: text-decoration-color .15s ease;
-  }
-  .now-primary :global(.now-lede a:hover) {
-    text-decoration-color: color-mix(in srgb, var(--fg) 55%, transparent);
-  }
-  .current-signals {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: .65rem;
-    align-content: center;
-    padding-left: clamp(1rem, 2.5vw, 1.75rem);
-    border-left: 1px solid var(--border);
-  }
-  .current-signals::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 -1px;
-    width: 1px;
-    background: var(--accent);
-    pointer-events: none;
-  }
-  .current-signal {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: .45rem;
-    min-width: 0;
-  }
-  .signal-label {
-    font-size: .72rem;
-    color: var(--home-muted);
-    text-transform: uppercase;
-    letter-spacing: .06em;
-  }
-  .current-signal strong {
-    font: 600 clamp(.88rem, 1.4vw, .95rem)/1.4 var(--font-sans);
-    color: var(--fg);
-  }
-  .availability { display: inline-flex; align-items: center; gap: .55rem; }
-  .availability-dot {
-    width: .48rem;
-    height: .48rem;
-    flex: none;
-    border-radius: 50%;
-    background: #2f9f69;
-  }
-  .availability[data-available="false"] .availability-dot {
-    background: var(--home-muted);
-  }
-  .signal-detail {
-    color: var(--home-muted);
-    font-size: .78rem;
-    line-height: 1.55;
-  }
-  .current-signal time,
-  .current-reviewed {
-    flex: 1 1 14rem;
-    color: var(--home-muted);
-    font-size: .75rem;
-  }
-  .current-reviewed {
-    min-height: 1rem;
-    max-width: 75ch;
-    line-height: 1.6;
-  }
-  .current-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: .25rem 1rem;
-    margin-top: 1rem;
-    min-height: 44px;
-  }
-  .current-refresh {
-    flex-shrink: 0;
-    min-height: 44px;
-    padding: .5rem .25rem;
-    border: 0;
-    background: transparent;
-    color: var(--accent);
-    font: 500 .8rem/1.4 var(--font-sans);
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: .22em;
-    text-decoration-color: transparent;
-    transition: text-decoration-color 150ms ease, color 150ms ease;
-  }
-  .current-refresh[hidden] { display: none; }
-  .current-refresh:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
-  .current-refresh[aria-disabled="true"] { color: var(--home-muted); cursor: wait; }
-  .current-signals[data-state="loading"] .availability-dot { background: var(--home-muted); }
-  .current-reviewed[data-state="error"], .current-reviewed[data-state="offline"] {
-    color: var(--fg);
-  }
 
-  /* where I've worked */
+  /* where I've worked: each logo with the role behind it */
   .logo-strip {
-    padding: clamp(1rem, 2vw, 1.35rem) 0;
+    padding: clamp(1.1rem, 2.4vw, 1.6rem) 0;
     border-block: 1px solid var(--border);
   }
   .logo-strip-inner {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label more" "list list";
     align-items: center;
-    gap: .85rem 2rem;
+    gap: 1.6rem 2rem;
   }
   .logo-strip-label {
-    flex: none;
+    grid-area: label;
     margin: 0;
     padding: 0;
     border: 0;
@@ -637,45 +422,133 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
     letter-spacing: .08em;
     text-transform: uppercase;
   }
+  /* One row of seven columns at every width; rows are shared (subgrid), so
+     logos, names and roles line up across columns. */
   .logo-strip-list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .75rem 1.75rem;
+    grid-area: list;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: repeat(3, auto);
+    gap: 0;
     margin: 0;
     padding: 0;
     list-style: none;
   }
+  .logo-strip-list:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .logo-strip-list li {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: .3rem;
+    align-content: start;
+    min-width: 0;
+    padding-inline: 1.25rem;
+  }
+  .logo-strip-list li:first-child { padding-inline-start: 0; }
+  .logo-strip-list li + li { border-inline-start: 1px solid var(--border); }
+  .logo-strip-list li .experience-logo { margin-bottom: .2rem; }
+  /* A wordmark is its own name (Fiverr): it drops onto the name row. */
+  .logo-strip-name:empty { display: none; }
+  .logo-strip-list li:has(.logo-strip-name:empty) .experience-logo {
+    grid-row: 1 / span 2;
+    align-self: end;
+    margin-bottom: 0;
+  }
+  .logo-strip-name {
+    color: var(--fg);
+    font: 600 .84rem/1.3 var(--font-sans);
+  }
+  .logo-strip-note {
+    color: var(--home-muted);
+    font: .76rem/1.4 var(--font-sans);
+    text-wrap: pretty;
+  }
+  .experience-logo {
+    --experience-logo-height: calc(2rem * 2 / 3);
+    display: block;
+    width: auto;
+    height: var(--experience-logo-height);
+    max-width: calc(8rem * 2 / 3);
+    object-fit: contain;
+    object-position: left center;
+    opacity: .9;
+    filter: brightness(0);
+  }
+  .experience-logo--wordmark {
+    max-width: calc(9.5rem * 2 / 3);
+  }
+  .experience-logo--mark {
+    max-width: var(--experience-logo-height);
+  }
+  /* GDG mark is wide; same row height as other logos (128×74 source) */
+  .experience-logo--gdg {
+    width: auto;
+    max-width: calc(var(--experience-logo-height) * 128 / 74);
+  }
+  :root[data-theme="dark"] .experience-logo,
+  :root:not([data-theme]) .experience-logo {
+    filter: brightness(0) invert(1);
+    opacity: .82;
+  }
+  :root[data-theme="light"] .experience-logo {
+    opacity: .78;
+  }
+  .logo-strip .experience-logo { --experience-logo-height: 1.2rem; }
+  .logo-strip-more {
+    grid-area: more;
+    justify-self: end;
     display: inline-flex;
     align-items: center;
-    gap: .5rem;
-    color: var(--fg);
-    font: 600 .82rem/1.2 var(--font-sans);
+    gap: .35rem;
+    min-height: 44px;
+    /* Keep the 44px touch target without letting it push the label row apart. */
+    margin-block: -.75rem;
+    color: var(--accent);
+    font: .75rem/1.4 var(--font-mono);
     white-space: nowrap;
   }
-  .logo-strip .experience-logo { --experience-logo-height: 1.1rem; }
-  @media (max-width: 639px) {
-    .logo-strip {
-      padding-top: .85rem;
-      padding-bottom: .95rem;
-    }
-    .logo-strip-inner {
-      flex-direction: column;
-      align-items: stretch;
-      gap: .6rem;
-    }
-    .logo-strip-label {
-      width: 100%;
-      line-height: 1.35;
-    }
+  .logo-strip-more:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .22em; opacity: 1; }
+  .logo-strip-more :global(svg) { flex-shrink: 0; }
+  /* Narrower screens: the same row scrolls sideways. It bleeds to the screen
+     edge, and the column cut off at the edge shows there is more. */
+  @media (max-width: 1179px) {
     .logo-strip-list {
-      gap: .7rem 1.25rem;
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      /* Sized from the screen so a column is always cut at the edge. */
+      --peek: 5.4;
+      grid-auto-columns: calc((100vw - var(--gutter)) / var(--peek));
+      margin-inline: calc(-1 * var(--gutter));
+      /* Extra end padding so the last column clears the fade when scrolled. */
+      padding-inline: var(--gutter) calc(var(--gutter) + 2rem);
+      scroll-padding-inline: var(--gutter);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      mask-image: linear-gradient(to right, transparent, #000 var(--gutter), #000 calc(100% - 2.5rem), transparent);
     }
-    .logo-strip-list li span:not(:empty) {
-      font-size: .78rem;
-    }
+    .logo-strip-list::-webkit-scrollbar { display: none; }
+    .logo-strip-list li { scroll-snap-align: start; }
   }
+  @media (max-width: 899px) {
+    .logo-strip-list { --peek: 4.4; }
+    .logo-strip-list li { padding-inline: 1rem; }
+    .logo-strip-list li:first-child { padding-inline-start: 0; }
+  }
+  @media (max-width: 639px) {
+    .logo-strip { padding: 1rem 0 .85rem; }
+    .logo-strip-inner {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "label" "list" "more";
+      gap: 1.1rem;
+    }
+    .logo-strip-label { line-height: 1.35; }
+    .logo-strip-list { --peek: 2.4; }
+    .logo-strip-more { justify-self: start; margin-block: -.7rem -.65rem; }
+  }
+  /* The logo strip's section margin sits above; the next band's padding below. */
+  .quote-band { margin: 0; padding: 0; }
 
   /* what I build */
   .build-grid {
@@ -844,17 +717,19 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
     color: var(--home-muted);
     font: 400 .95rem/1.65 var(--font-sans);
   }
+  /* Labels share one column sized to the longest, so none wraps mid-word. */
   .featured-facts {
     display: grid;
-    gap: .65rem;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: .65rem .75rem;
     margin: 1.15rem 0 0;
     padding-top: 1rem;
     border-top: 1px solid var(--border);
   }
   .featured-facts div {
     display: grid;
-    grid-template-columns: 3.5rem 1fr;
-    gap: .5rem;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
   }
   .featured-facts dt {
     color: var(--home-muted);
@@ -951,7 +826,6 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
 
   @media (prefers-reduced-motion: reduce) {
     .case-image :global(.progressive-image) { transition: none; }
-    .experience-card,
     .featured-card,
     .writing-card { transition: none; }
     .writing-card-media img { transition: none; }
@@ -960,117 +834,6 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
   /* recommendations */
   .testimonials-section {
     border-top: 1px solid var(--border);
-  }
-
-  /* experience */
-  .clients-section {
-    background: transparent;
-    border-top: 1px solid var(--border);
-    border-bottom: none;
-  }
-  .experience-summary {
-    max-width: 50ch;
-    margin: -0.35rem 0 1.5rem;
-    color: var(--home-muted);
-    font-family: var(--font-sans);
-    font-size: .98rem;
-    line-height: 1.65;
-  }
-  .experience-grid {
-    view-timeline: --experience-grid block;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: .6rem;
-    align-items: stretch;
-  }
-  @media (min-width: 22rem) {
-    .experience-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (min-width: 48rem) {
-    .experience-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-  @media (min-width: 75rem) {
-    .experience-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  }
-  .experience-grid > li {
-    display: flex;
-    min-width: 0;
-  }
-  .experience-card {
-    display: flex;
-    flex-direction: column;
-    gap: .4rem;
-    flex: 1;
-    width: 100%;
-    min-height: 6.85rem;
-    padding: .85rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    background: color-mix(in srgb, var(--surface) 35%, var(--bg));
-    color: inherit;
-    text-decoration: none;
-    transition: border-color 0.2s ease, background 0.2s ease;
-  }
-  .experience-connection { display: block; width: 100%; height: 1.5rem; margin-bottom: .4rem; overflow: visible; }
-  .experience-connection path { stroke-width: 1.5; }
-  .experience-track { stroke: var(--border); }
-  .experience-ink { stroke: var(--accent); }
-  .experience-node { stroke: var(--accent); stroke-width: 1.5; fill: var(--bg); transform-box: fill-box; transform-origin: center; }
-  .experience-card:is(:hover, :focus-visible) {
-    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-    background: color-mix(in srgb, var(--surface) 55%, var(--bg));
-  }
-  .experience-logo {
-    --experience-logo-height: calc(2rem * 2 / 3);
-    display: block;
-    width: auto;
-    height: var(--experience-logo-height);
-    max-width: calc(8rem * 2 / 3);
-    object-fit: contain;
-    object-position: left center;
-    opacity: .9;
-    filter: brightness(0);
-  }
-  .experience-logo--wordmark {
-    max-width: calc(9.5rem * 2 / 3);
-  }
-  .experience-logo--mark {
-    max-width: var(--experience-logo-height);
-  }
-  /* GDG mark is wide; same row height as other logos (128×74 source) */
-  .experience-logo--gdg {
-    width: auto;
-    max-width: calc(var(--experience-logo-height) * 128 / 74);
-  }
-  :root[data-theme="dark"] .experience-logo,
-  :root:not([data-theme]) .experience-logo {
-    filter: brightness(0) invert(1);
-    opacity: .82;
-  }
-  :root[data-theme="light"] .experience-logo {
-    opacity: .78;
-  }
-  .experience-card:is(:hover, :focus-visible) .experience-logo {
-    opacity: 1;
-  }
-  .experience-card strong {
-    font-family: var(--font-sans);
-    font-size: .88rem;
-    font-weight: 600;
-    line-height: 1.35;
-    min-height: calc(1.35em * 2);
-    color: var(--fg);
-  }
-  .experience-card:is(:hover, :focus-visible) strong {
-    color: var(--accent);
-  }
-  .experience-card span {
-    margin-top: auto;
-    font: .75rem/1.5 var(--font-mono);
-    color: var(--home-muted);
   }
 
   /* cta — extra bottom air before footer; top matches other home bands */
@@ -1117,6 +880,12 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
     color: var(--home-muted);
     font: 400 .92rem/1.65 var(--font-sans);
   }
+  .cta-record {
+    margin: 1rem 0 0;
+    max-width: 48ch;
+    color: var(--home-muted);
+    font: .72rem/1.6 var(--font-mono);
+  }
   .cta-actions {
     view-timeline: --contact-route block;
     display: flex;
@@ -1130,35 +899,12 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
   .contact-track { stroke: var(--border); }
   .contact-ink { stroke: var(--accent); }
 
-  /* These sections connect current work, professional contributions and the
-     contact action. Nothing
-     here is a status, loading bar or measure of professional experience. */
-  @keyframes now-underline { from { --flow-position: 0%; } to { --flow-position: 100%; } }
-  @keyframes now-divider { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
-  @keyframes now-divider-horizontal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-  @keyframes experience-connect { from { stroke-dasharray: 0 100; } to { stroke-dasharray: 100 0; } }
-  @keyframes experience-node { from { transform: scale(.4); } to { transform: scale(1); } }
+  /* The contact route draws as it enters. It isn't a status or loading bar. */
   @keyframes contact-connect { from { stroke-dasharray: 0 100; } to { stroke-dasharray: 100 0; } }
   @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) and (view-timeline: --now-panel block) and (animation-range: entry 0% cover 45%) {
+    @supports (animation-timeline: view()) and (animation-range: entry 0% cover 45%) {
       /* The var() fallbacks keep Astro's production optimizer from merging
          animation-timeline into an unsupported animation shorthand. */
-      .now-primary {
-        animation: var(--now-work-animation, now-underline linear both);
-        animation-timeline: --now-panel;
-        animation-range: entry 0% cover 35%;
-      }
-      .current-signals::before {
-        animation: var(--now-divider-animation, now-divider linear both);
-        animation-timeline: --now-panel;
-        animation-range: entry 0% cover 35%;
-      }
-      .experience-ink, .experience-node {
-        animation: var(--experience-animation, experience-connect linear both);
-        animation-timeline: --experience-grid;
-        animation-range: entry var(--experience-entry, 0%) cover 45%;
-      }
-      .experience-node { --experience-animation: experience-node linear both; }
       .contact-ink {
         animation: var(--contact-animation, contact-connect linear both);
         animation-timeline: --contact-route;
@@ -1167,14 +913,8 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
       }
     }
   }
-  @media (max-width: 900px) {
-    .current-signals::before { inset: -1px 0 auto; width: auto; height: 1px; }
-    .current-signals { --now-divider-animation: now-divider-horizontal linear both; }
-  }
   @media (forced-colors: active) {
-    .current-signals::before { background: CanvasText; }
-    .experience-connection path, .experience-node, .contact-route path { stroke: CanvasText; }
-    .experience-node { fill: Canvas; }
+    .contact-route path { stroke: CanvasText; }
   }
   .cta-actions .btn-primary,
   .cta-actions .btn-ghost {
@@ -1207,8 +947,6 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
   }
 
   @media (max-width: 900px) {
-    .now-panel { grid-template-columns: 1fr; }
-    .current-signals { padding: 1rem 0 0; border-left: 0; border-top: 1px solid var(--border); }
     .featured-work,
     .featured-writing { grid-template-columns: 1fr; }
   }
@@ -1265,14 +1003,13 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
 
   @media (max-width: 400px) {
     .hero { padding-bottom: 2.5rem; }
-    .current-signals { grid-template-columns: 1fr; }
   }
 
   @media (max-width: 480px) {
     .hero-actions { flex-direction: column; align-items: stretch; gap: .65rem; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .btn-primary, .btn-ghost, .current-refresh { transition: none; }
+    .btn-primary, .btn-ghost { transition: none; }
     .btn-primary:active, .btn-ghost:active { transform: none; }
   }
 
@@ -1280,14 +1017,13 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
     .hero { padding-top: 2rem; }
     .hero-tag { margin-bottom: .5rem; }
     .hero-lede { margin-bottom: 1rem; }
-    .now-section { padding-top: 1.25rem; }
   }
 
 </style>
 
 <script>
-  import '../lib/home-current-status';
   import '../lib/home-hero-motion';
+  import '../lib/logo-strip-nudge';
   import { clientStrings } from '../i18n/client';
 
   const contactPrimaryLinks = Array.from(
