@@ -21,6 +21,8 @@ export type Testimonial = {
   translations: Partial<Record<Locale, string>>;
   /** Case study the recommendation is about, if any. */
   projectId?: string;
+  /** Leading sentences of `quote` (and of each translation) for a pull-quote. */
+  highlight?: { quote: string; translations: Partial<Record<Locale, string>> };
 };
 
 export const testimonials: Testimonial[] = [
@@ -33,6 +35,12 @@ export const testimonials: Testimonial[] = [
     quote: "I wholeheartedly endorse Jedidiah as a top-tier Stripe expert. They were instrumental in resolving a complex issue with our payment processing system that was causing significant revenue loss. Their in-depth knowledge of Stripe's platform, combined with their exceptional problem-solving skills, quickly identified and resolved the problem.",
     translations: {
       fr: 'Je recommande sans réserve Jedidiah, un expert Stripe de premier plan. Il a joué un rôle déterminant dans la résolution d’un problème complexe de notre système de traitement des paiements, qui nous faisait perdre un chiffre d’affaires important. Sa connaissance approfondie de la plateforme Stripe, alliée à d’excellentes capacités de résolution de problèmes, lui a permis d’identifier et de corriger rapidement le problème.',
+    },
+    highlight: {
+      quote: 'I wholeheartedly endorse Jedidiah as a top-tier Stripe expert. They were instrumental in resolving a complex issue with our payment processing system that was causing significant revenue loss.',
+      translations: {
+        fr: 'Je recommande sans réserve Jedidiah, un expert Stripe de premier plan. Il a joué un rôle déterminant dans la résolution d’un problème complexe de notre système de traitement des paiements, qui nous faisait perdre un chiffre d’affaires important.',
+      },
     },
   },
   {
@@ -95,3 +103,4 @@ export const testimonials: Testimonial[] = [
 ];
 
 export const clientTestimonials = testimonials.filter((testimonial) => testimonial.relationship === 'client');
+export const featuredTestimonial = testimonials.find((testimonial) => testimonial.highlight);

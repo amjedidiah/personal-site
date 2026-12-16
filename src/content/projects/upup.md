@@ -26,7 +26,7 @@ Upup lets developers add file uploads without building the picker, previews, pro
 
 ## Hardest challenge
 
-Files go straight from the user’s browser to the customer’s own S3 or Azure storage, so the browser must never hold the storage keys. A server signs each upload with a short-lived URL instead, and the two providers sign in different ways. The uploader still had to behave the same for both: one set of progress, previews and errors, whichever storage sat behind it.
+Files go straight from the user’s browser to the customer’s own S3 or Azure storage, so **the browser must never hold the storage keys**. A server signs each upload with a short-lived URL instead, and the two providers sign in different ways. The uploader still had to behave the same for both: one set of progress, previews and errors, whichever storage sat behind it.
 
 ## What I worked on
 
@@ -37,7 +37,7 @@ Files go straight from the user’s browser to the customer’s own S3 or Azure 
 
 ## Lessons learned
 
-Storage contracts and UI state need to agree about what an upload is doing. Tests around URL signing and fixes to previews and drag-and-drop made those boundaries easier to maintain.
+**Storage contracts and UI state need to agree about what an upload is doing.** Tests around URL signing and fixes to previews and drag-and-drop made those boundaries easier to maintain.
 
 ## Evidence and status
 

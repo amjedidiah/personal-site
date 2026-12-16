@@ -28,7 +28,7 @@ Single-user AI chat fragments team context. Late joiners miss what happened, whi
 
 ## Hardest challenge
 
-Participants joining at different times must arrive at the same session state while new events and agent output continue to stream. The implementation uses an ordered event history for catch-up, then continues from live events without giving late joiners a different version of the session.
+Participants joining at different times **must arrive at the same session state** while new events and agent output continue to stream. The implementation uses an ordered event history for catch-up, then continues from live events without giving late joiners a different version of the session.
 
 ## What I built
 
@@ -39,7 +39,7 @@ Participants joining at different times must arrive at the same session state wh
 
 ## Lessons learned
 
-Shared state is easier to reason about when every participant derives it from the same event history. Keeping the agent and live media separate from that durable history lets the session remain useful when either layer is unavailable.
+Shared state is easier to reason about when **every participant derives it from the same event history**. Keeping the agent and live media separate from that durable history lets the session remain useful when either layer is unavailable.
 
 ## Evidence and status
 

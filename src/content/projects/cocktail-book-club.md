@@ -26,7 +26,7 @@ Cocktail & Book Club brings reading lists and the social side of book clubs into
 
 ## Hardest challenge
 
-Sign-in crosses a native app, an in-app Wix WebView, and sometimes the browser for recovery. Each handoff has to return the reader to a usable session, including when verification or password reset takes them out of the app.
+Sign-in crosses a native app, an in-app Wix WebView, and sometimes the browser for recovery. **Each handoff has to return the reader to a usable session**, including when verification or password reset takes them out of the app.
 
 ## What I worked on
 
@@ -37,7 +37,7 @@ Sign-in crosses a native app, an in-app Wix WebView, and sometimes the browser f
 
 ## Lessons learned
 
-Authentication on mobile is defined by the transitions between screens and systems. Mapping login, callback, sign-up, and recovery paths early made those edge cases easier to handle coherently.
+**Authentication on mobile is defined by the transitions between screens and systems.** Mapping login, callback, sign-up, and recovery paths early made those edge cases easier to handle coherently.
 
 ## Evidence and status
 

@@ -1,4 +1,4 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection, reference, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 const blog = defineCollection({
@@ -9,6 +9,10 @@ const blog = defineCollection({
     date: z.coerce.date(),
     tags: z.array(z.string()).optional(),
     featured: z.boolean().optional(),
+    /** Two to four takeaways shown above a long post. */
+    summary: z.array(z.string()).optional(),
+    /** Case study (projects collection id) the post is drawn from. */
+    project: reference('projects').optional(),
   }),
 });
 
@@ -64,12 +68,13 @@ const projectsFr = defineCollection({
 });
 
 // French translations of on-site posts, matched to the English post by id. Date,
-// tags and featured stay on the English record; see src/lib/blog.ts.
+// tags, featured and project stay on the English record; see src/lib/blog.ts.
 const blogFr = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog-fr' }),
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),
+    summary: z.array(z.string()).optional(),
     reviewed: z.boolean().default(false),
   }),
 });

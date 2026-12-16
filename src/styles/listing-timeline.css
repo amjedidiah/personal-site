@@ -122,6 +122,11 @@
   letter-spacing: 0.04em;
 }
 
+.timeline-entry-metric {
+  color: var(--accent);
+  font: 600 0.72rem / 1.4 var(--font-mono);
+}
+
 .timeline-entry-copy {
   display: grid;
   grid-column: 1;

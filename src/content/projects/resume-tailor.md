@@ -25,7 +25,7 @@ Upload a resume and a job description. The AI proposes wording tailored to the r
 
 ## Hardest challenge
 
-The request spans a web client, Express services, an SQS queue, a Lambda PDF job, storage, and email delivery. Each handoff needs to preserve the user's resume and job context while the longer-running work continues outside the original request.
+The request spans a web client, Express services, an SQS queue, a Lambda PDF job, storage, and email delivery. **Each handoff needs to preserve the user's resume and job context** while the longer-running work continues outside the original request.
 
 ## Technical highlights
 
@@ -37,7 +37,7 @@ The request spans a web client, Express services, an SQS queue, a Lambda PDF job
 
 ## Lessons learned
 
-Long-running document work belongs outside the web request. Separating generation from the interface makes the system easier to scale, but each queue and storage handoff needs clear ownership and observable status.
+**Long-running document work belongs outside the web request.** Separating generation from the interface makes the system easier to scale, but each queue and storage handoff needs clear ownership and observable status.
 
 ## Evidence and status
 

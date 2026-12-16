@@ -11,6 +11,9 @@ interface Props { project: CollectionEntry<'projects'>; }
 const { project } = Astro.props;
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
+// The first few technologies are the ones a skimmer needs; the rest stay one tap away.
+const leadTech = project.data.tech.slice(0, 4);
+const moreTech = project.data.tech.slice(4);
 ---
 
 <div class="project-details" data-reading-meta>
@@ -37,9 +40,23 @@ const t = useTranslations(locale);
     <span>{project.data.type === 'oss' ? t.projectMeta.firstContribution : t.projectMeta.started}</span>{' '}
     <time datetime={project.data.dateStart}>{formatProjectDate(project.data.dateStart, locale)}</time>
   </p>
-  {project.data.role && <p class="project-role"><strong>{t.projectMeta.role}</strong> {project.data.role}</p>}
-  {project.data.evidence && <p class="project-evidence">{project.data.evidence}</p>}
-  <p class="tech">{project.data.tech.join(' · ')}</p>
+  <dl class="project-facts" aria-label={t.projectMeta.facts}>
+    {project.data.metric && <div class="project-fact project-fact--highlight"><dt>{t.projectMeta.highlight}</dt><dd>{project.data.metric}</dd></div>}
+    {project.data.role && <div class="project-fact"><dt>{t.projectMeta.role}</dt><dd>{project.data.role}</dd></div>}
+    {project.data.evidence && <div class="project-fact"><dt>{t.projectMeta.proof}</dt><dd>{project.data.evidence}</dd></div>}
+    <div class="project-fact">
+      <dt>{t.projectMeta.stack}</dt>
+      <dd>
+        {leadTech.join(' · ')}
+        {moreTech.length > 0 && (
+          <details class="tech-more">
+            <summary>{t.projectMeta.moreTech(moreTech.length)}</summary>
+            <span>{moreTech.join(' · ')}</span>
+          </details>
+        )}
+      </dd>
+    </div>
+  </dl>
 </div>
 
 <style>
@@ -55,9 +72,33 @@ const t = useTranslations(locale);
   .project-scope { margin-top: .8rem; color: var(--project-muted); font: .7rem/1.5 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; }
   .project-dates { margin-top: .5rem; color: var(--project-muted); font: .75rem/1.6 var(--font-mono); font-variant-numeric: tabular-nums; }
   .project-dates > span { margin-right: .5rem; }
-  .project-role { margin-top: 1.25rem; color: var(--fg); font-size: .85rem; line-height: 1.6; }
-  .project-role strong { color: var(--project-muted); margin-right: .5rem; text-transform: uppercase; font-size: .67rem; letter-spacing: .04em; }
-  .project-evidence { margin-top: .5rem; color: var(--accent); font-size: .8rem; line-height: 1.6; }
-  .tech { margin-top: .75rem; color: var(--project-muted); font-size: .75rem; line-height: 1.6; }
+  .project-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 1rem 1.5rem;
+    margin: 1.25rem 0 0;
+    padding: 1rem 0;
+    border-block: 1px solid var(--border);
+  }
+  .project-fact { display: grid; align-content: start; gap: .3rem; min-width: 0; }
+  .project-fact dt { color: var(--project-muted); font: .67rem/1.4 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
+  .project-fact dd { margin: 0; color: var(--fg); font-size: .85rem; line-height: 1.55; }
+  .project-fact--highlight dd { color: var(--accent); font-weight: 600; }
+  .tech-more { margin-top: .15rem; }
+  .tech-more summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--project-muted);
+    font: .72rem/1.4 var(--font-mono);
+    cursor: pointer;
+    list-style: none;
+    touch-action: manipulation;
+  }
+  .tech-more summary::-webkit-details-marker { display: none; }
+  .tech-more summary:is(:hover, :focus-visible) { color: var(--accent); }
+  .tech-more summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tech-more[open] summary { min-height: 0; margin-bottom: .25rem; }
+  .tech-more span { color: var(--project-muted); font-size: .8rem; }
   @media (prefers-reduced-motion: reduce) { .ext :global(svg) { transition: none; transform: none !important; } }
 </style>

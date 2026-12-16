@@ -22,7 +22,7 @@ Stone Watch Party was built for a World Cup final screening with a 750-seat venu
 
 ## Hardest challenge
 
-Two guests can try to claim the same remaining seat at once. The booking service has to enforce capacity at the data boundary, while the public availability display stays clear and current enough to guide registration.
+Two guests can try to claim the same remaining seat at once. The booking service has to **enforce capacity at the data boundary**, while the public availability display stays clear and current enough to guide registration.
 
 ## What I built
 
@@ -32,7 +32,7 @@ Two guests can try to claim the same remaining seat at once. The booking service
 
 ## Lessons learned
 
-The availability shown in a browser cannot be the final authority for a booking. Database-backed allocation and concurrency tests were needed to protect the seat count when requests arrive together.
+**The availability shown in a browser cannot be the final authority for a booking.** Database-backed allocation and concurrency tests were needed to protect the seat count when requests arrive together.
 
 Why I chose Drizzle for this, and how the last-seat claim works in code: [Prisma vs. Drizzle: Why I Reach for the Lighter ORM](/blog/prisma-vs-drizzle).
 

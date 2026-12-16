@@ -23,7 +23,7 @@ Multilingual health-advocacy Progressive Web App built for an NGO to expand thei
 
 ## Hardest challenge
 
-The site brings together program pages, resources, search, and language routes while editors update content through WordPress. Those pieces need a consistent content model so a visitor can find the same kind of information across languages.
+The site brings together program pages, resources, search, and language routes while editors update content through WordPress. Those pieces **need a consistent content model** so a visitor can find the same kind of information across languages.
 
 ## What I worked on
 
@@ -34,7 +34,7 @@ The site brings together program pages, resources, search, and language routes w
 
 ## Lessons learned
 
-Multilingual routes, CMS fields, and search indexing need to be planned together. Adding language support after the content model was settled made gaps in navigation and discoverability harder to fix.
+**Multilingual routes, CMS fields, and search indexing need to be planned together.** Adding language support after the content model was settled made gaps in navigation and discoverability harder to fix.
 
 ## Evidence and status
 

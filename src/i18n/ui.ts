@@ -32,8 +32,9 @@ const en = {
     tabs: { home: 'Home', projects: 'Projects', blog: 'Blog', about: 'About' },
     phoneOrWhatsApp: 'Phone or WhatsApp',
     phoneCall: 'Phone call',
-    email: 'Email Jedidiah',
-    emailSubject: 'Project inquiry',
+    hireMe: 'Hire me',
+    hireMeEmail: 'Hire me: email Jedidiah',
+    hireMeWhatsApp: 'Hire me: message Jedidiah on WhatsApp',
   },
   footer: {
     location: 'Lagos, Nigeria',
@@ -99,6 +100,11 @@ const en = {
     firstCommit: 'First commit',
     started: 'Started',
     role: 'My role',
+    facts: 'Project facts',
+    highlight: 'Highlight',
+    proof: 'Proof',
+    stack: 'Stack',
+    moreTech: (count: number) => `+${count} more`,
   },
   listing: {
     jumpToYear: 'Jump to year',
@@ -123,6 +129,7 @@ const en = {
     caseFocus: { 'cocktail-book-club': 'Mobile · community', gwela: 'Collaborative AI' } as Record<string, string>,
     sections: { now: 'now', build: 'what I build', work: 'featured work', writing: 'featured articles', experience: 'experience', contact: 'work together' },
     logoStrip: 'Worked with, contributed to and certified by',
+    workHistory: 'Full work history',
     seenIn: 'See it in',
     availability: 'Availability',
     statusReviewed: 'Status last reviewed',
@@ -298,6 +305,11 @@ const en = {
     previous: 'Previous project',
     next: 'Next project',
     untranslated: '',
+    hireLabel: 'Work together',
+    hireTitle: 'Need something like this built?',
+    hireCopy: 'Tell me what you’re building and when you need it.',
+    hireAction: 'Email me',
+    hireSubject: (title: string) => `Project inquiry: something like ${title}`,
   },
   blog: {
     title: 'Blog',
@@ -347,6 +359,9 @@ const en = {
     newer: 'Newer',
     keepReading: 'Keep reading',
     untranslated: '',
+    summary: 'TL;DR',
+    relatedProject: 'Where I used this',
+    readCaseStudy: 'Read the case study',
   },
   feedback: {
     title: 'Share feedback',
@@ -424,8 +439,10 @@ const fr: Dictionary = {
     tabs: { home: 'Accueil', projects: 'Projets', blog: 'Blog', about: 'À propos' },
     phoneOrWhatsApp: 'Téléphone ou WhatsApp',
     phoneCall: 'Appel téléphonique',
-    email: 'Écrire à Jedidiah',
-    emailSubject: 'Demande de projet',
+    // TODO(fr): translate the strings below marked TODO(fr); English placeholders.
+    hireMe: 'Hire me',
+    hireMeEmail: 'Hire me: email Jedidiah',
+    hireMeWhatsApp: 'Hire me: message Jedidiah on WhatsApp',
   },
   footer: {
     location: 'Lagos, Nigeria',
@@ -491,6 +508,12 @@ const fr: Dictionary = {
     firstCommit: 'Premier commit',
     started: 'Début',
     role: 'Mon rôle',
+    // TODO(fr)
+    facts: 'Project facts',
+    highlight: 'Highlight',
+    proof: 'Proof',
+    stack: 'Stack',
+    moreTech: (count) => `+${count} more`,
   },
   listing: {
     jumpToYear: 'Aller à l’année',
@@ -515,6 +538,7 @@ const fr: Dictionary = {
     caseFocus: { 'cocktail-book-club': 'Mobile · communauté', gwela: 'IA collaborative' },
     sections: { now: 'en ce moment', build: 'ce que je construis', work: 'projets phares', writing: 'articles à la une', experience: 'expérience', contact: 'travaillons ensemble' },
     logoStrip: 'Expériences, contributions et certification',
+    workHistory: 'Full work history', // TODO(fr)
     seenIn: 'À voir dans',
     availability: 'Disponibilité',
     statusReviewed: 'Statut vérifié le',
@@ -690,6 +714,12 @@ const fr: Dictionary = {
     previous: 'Projet précédent',
     next: 'Projet suivant',
     untranslated: 'Cette étude de cas n’est pas encore traduite\u00a0; elle est affichée en anglais.',
+    // TODO(fr)
+    hireLabel: 'Work together',
+    hireTitle: 'Need something like this built?',
+    hireCopy: 'Tell me what you’re building and when you need it.',
+    hireAction: 'Email me',
+    hireSubject: (title) => `Project inquiry: something like ${title}`,
   },
   blog: {
     title: 'Blog',
@@ -739,6 +769,10 @@ const fr: Dictionary = {
     newer: 'Plus récent',
     keepReading: 'À lire aussi',
     untranslated: 'Cet article n’est pas encore traduit\u00a0; il est affiché en anglais.',
+    // TODO(fr)
+    summary: 'TL;DR',
+    relatedProject: 'Where I used this',
+    readCaseStudy: 'Read the case study',
   },
   feedback: {
     title: 'Donner votre avis',

@@ -21,7 +21,7 @@ I built a Crawlee-based crawler that collects website links, identifies contacts
 
 ## Hardest challenge
 
-Pages vary widely in structure, and a link’s presence says little about its usefulness. The crawler had to collect candidates, retain their source page, and rank contacts and documents with explicit scoring rules.
+Pages vary widely in structure, and **a link’s presence says little about its usefulness**. The crawler had to collect candidates, retain their source page, and rank contacts and documents with explicit scoring rules.
 
 ## Technical highlights
 
@@ -32,7 +32,7 @@ Pages vary widely in structure, and a link’s presence says little about its us
 
 ## Lessons learned
 
-Separating collection from ranking makes the scoring rules easier to inspect and tune. Retaining source context matters because a high score is only useful if someone can understand why a link was selected.
+**Separating collection from ranking** makes the scoring rules easier to inspect and tune. Retaining source context matters because a high score is only useful if someone can understand why a link was selected.
 
 ## Evidence and status
 

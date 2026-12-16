@@ -22,7 +22,7 @@ Kairo is an interactive website built around a fictional world. Its sections inv
 
 ## Hardest challenge
 
-The story-led interface also has live community state, authentication, and an oracle. Those features need to feel like parts of one world while their API and database work remains dependable beneath the visual experience.
+The story-led interface also has live community state, authentication, and an oracle. Those features **need to feel like parts of one world** while their API and database work remains dependable beneath the visual experience.
 
 ## What I worked on
 
@@ -33,7 +33,7 @@ The story-led interface also has live community state, authentication, and an or
 
 ## Lessons learned
 
-Separating the visual story from persistent community state keeps animation and backend behavior easier to change independently. Motion works best here when it helps visitors understand where they are and what just happened.
+**Separating the visual story from persistent community state** keeps animation and backend behavior easier to change independently. Motion works best here when it helps visitors understand where they are and what just happened.
 
 ## Evidence and status
 

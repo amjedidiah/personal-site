@@ -5,6 +5,8 @@ import ShareButton from '../components/ShareButton.astro';
 import Base from '../layouts/Base.astro';
 import { render } from 'astro:content';
 import type { ArchiveLink, LocalizedPost } from '../lib/blog';
+import { getProjects } from '../lib/projects';
+import { ArrowRight } from '@lucide/astro';
 import { intlLocale, localePath, toLocale } from '../i18n/config';
 import { useTranslations } from '../i18n/ui';
 import { blogPostingNode, breadcrumbNode } from '../lib/structured-data';
@@ -29,6 +31,11 @@ const wordCount = post.content.body?.trim().split(/\s+/).filter(Boolean).length 
 const readingMinutes = Math.max(1, Math.ceil(wordCount / 220));
 const articleDate = post.data.date.toLocaleDateString(intlLocale[locale], { day: '2-digit', month: 'short', year: 'numeric' });
 const tocHeadings = headings.filter((heading) => heading.depth === 2);
+// Takeaways come from the entry that renders, so a translation never shows English ones.
+const summary = post.content.data.summary ?? [];
+const relatedProject = post.data.project
+  ? (await getProjects(locale)).find((project) => project.id === post.data.project?.id)
+  : undefined;
 // An untranslated post renders its English body; mark it for assistive tech.
 const bodyLang = post.translated ? undefined : 'en';
 const pagePath = href(`/blog/${post.id}`);
@@ -78,6 +85,12 @@ const structuredData = Astro.site ? [
             <ShareButton title={post.data.title} />
           </div>
         </header>
+        {summary.length > 0 && (
+          <aside class="article-summary" aria-label={copy.summary}>
+            <h2>{copy.summary}</h2>
+            <ul>{summary.map((point) => <li>{point}</li>)}</ul>
+          </aside>
+        )}
         {bodyLang && copy.untranslated && <p class="article-language-note">{copy.untranslated}</p>}
         <div class="article-body" data-reading-body lang={bodyLang}>
         {post.content.body?.trim() ? <Content /> : (
@@ -87,6 +100,17 @@ const structuredData = Astro.site ? [
           </div>
         )}
         </div>
+        {relatedProject && (
+          <aside class="article-project" aria-label={copy.relatedProject}>
+            <h2>{copy.relatedProject}</h2>
+            <a href={href(`/projects/${relatedProject.id}`)} class="article-project-link" lang={relatedProject.translated ? undefined : 'en'}>
+              <strong>{relatedProject.data.title}</strong>
+              <span>{relatedProject.data.description}</span>
+              {relatedProject.data.metric && <span class="article-project-metric">{relatedProject.data.metric}</span>}
+              <span class="article-project-cta">{copy.readCaseStudy} <ArrowRight size={14} strokeWidth={1.8} aria-hidden="true" /></span>
+            </a>
+          </aside>
+        )}
       </div>
     </div>
     {(previous || next) && (
@@ -312,6 +336,56 @@ const structuredData = Astro.site ? [
   .article-nav-link:hover strong, .article-nav-link:focus-visible strong { color: var(--accent); }
   .article-nav-link--next { text-align: right; }
 
+  .article-summary {
+    margin: 0 0 2rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-inline-start: 2px solid var(--accent);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--surface) 40%, var(--bg));
+  }
+  .prose .article-summary h2 {
+    margin: 0 0 .5rem;
+    color: var(--accent);
+    font: 600 .7rem/1.4 var(--font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .prose .article-summary ul { margin: 0; padding-left: 1.1em; }
+  .prose .article-summary li { margin-bottom: .3em; font-size: .9rem; line-height: 1.6; }
+  .prose .article-summary li:last-child { margin-bottom: 0; }
+
+  .article-project { margin-top: 3rem; }
+  .prose .article-project h2 {
+    margin: 0 0 .75rem;
+    color: var(--article-muted);
+    font: 500 .7rem/1.4 var(--font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .prose .article-project-link {
+    display: grid;
+    gap: .35rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--fg);
+    text-decoration: none;
+    transition: border-color .2s ease;
+  }
+  .prose .article-project-link:is(:hover, :focus-visible) { border-color: var(--accent); opacity: 1; }
+  .article-project-link strong { font: 600 1rem/1.4 var(--font-sans); }
+  .article-project-link > span { color: var(--article-muted); font-size: .85rem; line-height: 1.6; }
+  .article-project-link > .article-project-metric { color: var(--accent); font: 600 .72rem/1.4 var(--font-mono); }
+  .article-project-link > .article-project-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin-top: .25rem;
+    color: var(--accent);
+    font: .78rem/1.4 var(--font-mono);
+  }
+
   .related-posts {
     margin-top: 3rem;
     padding-top: 1rem;
@@ -388,7 +462,7 @@ const structuredData = Astro.site ? [
     .article-nav-link--next { text-align: left; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .back span, .article-nav-link, .article-nav-link strong { transition: none; }
+    .back span, .article-nav-link, .article-nav-link strong, .article-project-link { transition: none; }
   }
 </style>
 

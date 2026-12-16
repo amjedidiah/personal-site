@@ -1,5 +1,5 @@
 ---
-import { FileText, House, LayoutGrid, Mail, UserRound } from '@lucide/astro';
+import { FileText, House, LayoutGrid, Mail, MessageCircle, UserRound } from '@lucide/astro';
 import ContactMenu from './ContactMenu.astro';
 import FreshnessDot from './FreshnessDot.astro';
 import PreferencesMenu from './PreferencesMenu.astro';
@@ -19,7 +19,9 @@ const links = (['home', 'projects', 'blog', 'about'] as const).map((key) => ({
   label: t.nav.links[key],
 }));
 const isActive = (path: string) => pathname === path || (path !== '/' && pathname.startsWith(`${path}/`));
-const emailHref = `mailto:imunacode@gmail.com?subject=${encodeURIComponent(t.nav.emailSubject)}`;
+// "Hire me" stays on every page: email on desktop, WhatsApp on phones (as on the home page).
+const hireEmailHref = `mailto:imunacode@gmail.com?subject=${encodeURIComponent(t.home.inquirySubject)}&body=${encodeURIComponent(t.home.inquiryMessage)}`;
+const hireWhatsAppHref = `https://wa.me/2348165972229?text=${encodeURIComponent(t.home.inquiryMessage)}`;
 const brandLetters = ['a', 'm', 'j', 'e', 'd', 'i', 'd', 'i', 'a', 'h'];
 ---
 
@@ -90,10 +92,10 @@ const brandLetters = ['a', 'm', 'j', 'e', 'd', 'i', 'd', 'i', 'a', 'h'];
           <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V8.999h3.414v1.561h.046c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.266 2.37 4.266 5.455v6.287zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.119 20.452H3.555V8.999h3.564v11.453zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/>
         </svg>
       </a>
-      <a href={emailHref} aria-label={t.nav.email} title={t.nav.email}>
-        <Mail size={17} stroke-width={2} aria-hidden="true" />
-      </a>
       <PreferencesMenu alternates={alternates} />
+      <a href={hireEmailHref} class="nav-hire" aria-label={t.nav.hireMeEmail}>
+        <Mail size={15} stroke-width={2} aria-hidden="true" />{t.nav.hireMe}
+      </a>
     </div>
   </div>
 </nav>
@@ -118,6 +120,10 @@ const brandLetters = ['a', 'm', 'j', 'e', 'd', 'i', 'd', 'i', 'a', 'h'];
     <span class="mobile-selection" aria-hidden="true"></span>
     <UserRound size={22} stroke-width={2} aria-hidden="true" />
     <span>{t.nav.tabs.about}</span>
+  </a>
+  <a href={hireWhatsAppHref} class="mobile-hire" target="_blank" rel="noopener noreferrer" aria-label={`${t.nav.hireMeWhatsApp}${t.meta.newTab}`}>
+    <MessageCircle size={22} stroke-width={2} aria-hidden="true" />
+    <span>{t.nav.hireMe}</span>
   </a>
 </nav>
 
@@ -204,7 +210,22 @@ const brandLetters = ['a', 'm', 'j', 'e', 'd', 'i', 'd', 'i', 'a', 'h'];
     color: var(--fg); background: transparent; opacity: 1;
   }
   .nav-links a.active { color: var(--accent); background: transparent; }
-  .nav-social { display: flex; gap: .15rem; border-left: 1px solid var(--border); padding-left: .8rem; margin-left: .4rem; }
+  .nav-social { display: flex; align-items: center; gap: .15rem; border-left: 1px solid var(--border); padding-left: .8rem; margin-left: .4rem; }
+  .nav-social a.nav-hire {
+    width: auto;
+    height: 34px;
+    min-height: 34px;
+    gap: .4rem;
+    margin-left: .45rem;
+    padding: 0 .85rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--bg);
+    font: 600 .78rem/1 var(--font-sans);
+    white-space: nowrap;
+  }
+  .nav-social a.nav-hire:hover,
+  .nav-social a.nav-hire:focus-visible { color: var(--bg); background: color-mix(in srgb, var(--accent) 85%, var(--fg)); }
   .mobile-nav { display: none; }
 
   @keyframes desktop-nav-arrive {
@@ -287,7 +308,7 @@ const brandLetters = ['a', 'm', 'j', 'e', 'd', 'i', 'd', 'i', 'a', 'h'];
       z-index: 150;
       display: grid;
       /* Entry animation is added only when crossing the responsive breakpoint. */
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
       padding: 3px env(safe-area-inset-right) calc(3px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
       border-top: 1px solid var(--border);
@@ -316,6 +337,7 @@ const brandLetters = ['a', 'm', 'j', 'e', 'd', 'i', 'd', 'i', 'a', 'h'];
     .mobile-nav a:active :global(svg) { transform: scale(.9); }
     .mobile-nav a:hover,
     .mobile-nav a.active { color: var(--accent); opacity: 1; }
+    .mobile-nav a.mobile-hire { color: var(--accent); }
     .mobile-selection {
       position: absolute;
       top: -4px;

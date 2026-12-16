@@ -4,6 +4,11 @@ description: "The Stripe Connect architecture behind a platform serving more tha
 date: 2024-09-27
 featured: true
 tags: ["stripe", "payments", "architecture"]
+summary:
+  - "Custom Connect accounts plus client-side account tokens keep raw SSNs and EINs off the server."
+  - "One allowlisted proxy route covers balance, payouts and tax settings for every connected account."
+  - "A failed refund reversal becomes contractor credit, recovered from their next transfer, so the customer still gets refunded."
+  - "Design the refund flow before the payment flow: refunds are where payment platforms break."
 ---
 
 <!-- First published on Hashnode (https://amjedidiah.hashnode.dev/stripe-connect-contractor-platform-architecture). This copy is canonical; point the Hashnode post's canonical URL here. -->

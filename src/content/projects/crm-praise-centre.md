@@ -22,7 +22,7 @@ CRM Praise Centre gives visitors a clear route into the church's programs, minis
 
 ## Hardest challenge
 
-Public pages need to remain useful when the WordPress endpoint is slow or unavailable, while fresh content should still appear when the CMS is healthy. Event, ministry, and devotional fetches fall back to local content on failure. Cache revalidation and a WordPress publish hook provide the refresh path.
+Public pages need to remain useful when the WordPress endpoint is slow or unavailable, while fresh content should still appear when the CMS is healthy. Event, ministry, and devotional fetches **fall back to local content on failure**. Cache revalidation and a WordPress publish hook provide the refresh path.
 
 ## What I worked on
 
@@ -32,7 +32,7 @@ Public pages need to remain useful when the WordPress endpoint is slow or unavai
 
 ## Lessons learned
 
-A CMS integration needs a failure path and a refresh strategy alongside the normal fetch. Treating those as part of the content architecture kept the public pages more dependable.
+**A CMS integration needs a failure path and a refresh strategy** alongside the normal fetch. Treating those as part of the content architecture kept the public pages more dependable.
 
 ## Evidence and status
 

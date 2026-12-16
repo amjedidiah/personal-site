@@ -4,6 +4,12 @@ description: "A practical comparison of Prisma and Drizzle, and why Drizzle's th
 date: 2026-10-19
 featured: false
 tags: ["database", "postgres", "typescript", "orm"]
+summary:
+  - "Prisma abstracts SQL away; Drizzle is SQL with types, no generate step and a ~7.4 KB core."
+  - "For exact queries, like claiming the last seat in one statement, Drizzle reads like the SQL it runs."
+  - "Prisma still wins for teams that don’t know SQL well, nested writes and guided migrations."
+  - "My default for a new TypeScript backend is Drizzle, if you’re comfortable with SQL."
+project: "stone-watch-party"
 ---
 
 

@@ -32,6 +32,7 @@ const { Content, headings } = await render(project.content);
 const bodyLang = project.translated ? undefined : 'en';
 const pagePath = href(`/projects/${project.id}`);
 const projectTestimonials = testimonials.filter((item) => item.projectId === project.id);
+const hireEmail = `mailto:imunacode@gmail.com?subject=${encodeURIComponent(t.project.hireSubject(project.data.title))}`;
 // Link previews show the screenshot, cropped to the 1200×630 social card shape.
 const socialCard = project.data.image
   ? await getImage({ src: project.data.image, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpeg', quality: 82 })
@@ -75,6 +76,13 @@ const tocHeadings = headings.filter((heading) => heading.depth === 2);
       </div>
       <div class="prose">
         <ProjectArticleMeta project={project} />
+        {/* Client proof sits above the case study so a skimmer meets it first. */}
+        {projectTestimonials.length > 0 && (
+          <section class="project-testimonial" aria-label={t.testimonials.projectLabel}>
+            <h2>{t.testimonials.projectLabel}</h2>
+            <Testimonials items={projectTestimonials} />
+          </section>
+        )}
         {bodyLang && t.project.untranslated && <p class="article-language-note">{t.project.untranslated}</p>}
         <div class="article-body" data-reading-body lang={bodyLang}>
           {project.content.body?.trim() ? <Content /> : (
@@ -93,12 +101,13 @@ const tocHeadings = headings.filter((heading) => heading.depth === 2);
         </div>
       </div>
     </div>
-    {projectTestimonials.length > 0 && (
-      <section class="project-testimonial" aria-labelledby="project-testimonial-title">
-        <h2 id="project-testimonial-title">{t.testimonials.projectLabel}</h2>
-        <Testimonials items={projectTestimonials} />
-      </section>
-    )}
+    <aside class="feedback-prompt hire-prompt" aria-label={t.project.hireLabel}>
+      <div>
+        <h2>{t.project.hireTitle}</h2>
+        <p>{t.project.hireCopy}</p>
+      </div>
+      <a href={hireEmail}>{t.project.hireAction}</a>
+    </aside>
     <aside class="feedback-prompt" aria-label={t.project.feedbackLabel} data-reading-end>
       <div>
         <h2>{t.project.feedbackTitle}</h2>
@@ -264,8 +273,11 @@ const tocHeadings = headings.filter((heading) => heading.depth === 2);
   .prose :global(li) { margin-bottom: .35em; }
   .prose :global(a) { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
   .prose :global(a:hover) { opacity: 1; text-decoration-thickness: 2px; }
-  .project-testimonial { width: 100%; max-width: 46rem; margin-top: 3.25rem; }
+  .project-testimonial { width: 100%; max-width: 46rem; margin: 0 0 2.25rem; }
+  /* Inside the prose column: keep the source link's own resting style. */
+  .project-testimonial :global(.testimonials-source:not(:hover, :focus-visible)) { text-decoration: none; }
   .project-testimonial h2 { margin: 0 0 .8rem; padding: 0; border: 0; color: var(--project-muted); font: 500 .7rem/1.4 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; }
+  .hire-prompt { border-top: 1px solid var(--border); }
   .feedback-prompt { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem 2rem; width: 100%; margin-top: 3.25rem; padding: 1.25rem 0; }
   .feedback-prompt h2 { margin: 0 0 .25rem; padding: 0; border: 0; color: var(--fg); font: 600 .98rem/1.4 var(--font-sans); letter-spacing: -.01em; text-transform: none; }
   .feedback-prompt p { color: var(--project-muted); font-size: .8rem; line-height: 1.6; }
@@ -274,6 +286,7 @@ const tocHeadings = headings.filter((heading) => heading.depth === 2);
   .project-outbound { display: inline-block; transition: transform 150ms ease-out; }
   .feedback-prompt a:is(:hover, :focus-visible) .project-outbound { transform: translate(2px, -2px); }
   .feedback-prompt + .project-nav { margin-top: 0; }
+  .hire-prompt + .feedback-prompt { margin-top: 0; }
   .project-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 1rem 2rem; width: 100%; margin-top: 3rem; padding: 1.25rem 0; border-top: 1px solid var(--border); }
   .prev-project,
   .next-project { display: flex; flex-direction: column; gap: .2rem; max-width: 20rem; color: inherit; }

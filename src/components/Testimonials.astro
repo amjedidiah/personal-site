@@ -46,7 +46,7 @@ const fallbackLang = locale === 'en' ? undefined : 'en';
   ))}
 </div>
 {showSource && (
-  <a class="testimonials-source" href={linkedInRecommendationsUrl} target="_blank" rel="noopener noreferrer">
+  <a class="testimonials-source external-link" href={linkedInRecommendationsUrl} target="_blank" rel="noopener noreferrer">
     {t.testimonials.source}
     <ArrowUpRight size={14} strokeWidth={1.8} aria-hidden="true" />
     <span class="visually-hidden">{t.meta.newTab}</span>
@@ -70,13 +70,14 @@ const fallbackLang = locale === 'en' ? undefined : 'en';
     border-radius: 6px;
     background: color-mix(in srgb, var(--surface) 30%, var(--bg));
   }
-  blockquote {
+  /* Scoped under .testimonial so article prose styles don't restyle the quote. */
+  .testimonial blockquote {
     flex: 1;
     margin: 0;
     padding: 0;
     border: 0;
   }
-  blockquote p {
+  .testimonial blockquote p {
     margin: 0;
     color: var(--fg);
     font: 400 .98rem/1.65 var(--font-sans);

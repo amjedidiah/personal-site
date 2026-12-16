@@ -36,6 +36,7 @@ const platforms = project.data.platforms.join(' ');
       <span class="timeline-entry-title" id={`project-${project.id}-title`}>{project.data.title}</span>
       <span class="timeline-entry-scope">{formatProjectScope(project.data, locale)}</span>
       <span class="timeline-entry-desc" id={`project-${project.id}-desc`}>{project.data.description}</span>
+      {project.data.metric && <span class="timeline-entry-metric">{project.data.metric}</span>}
     </span>
     <ListingThumb image={project.data.image} sizes="(max-width: 760px) calc(100vw - 5rem), 12rem" />
     <span class="timeline-entry-action view-cue">
