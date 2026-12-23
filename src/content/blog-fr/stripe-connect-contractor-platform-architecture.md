@@ -3,6 +3,11 @@
 reviewed: false
 title: "Comment j’ai conçu une plateforme Stripe Connect pour plus de 100 prestataires du secteur public"
 description: "L’architecture Stripe Connect d’une plateforme au service de plus d’une centaine de prestataires du secteur public."
+summary:
+  - "Des comptes Connect Custom et des jetons de compte créés côté client gardent les numéros SSN et EIN en clair hors du serveur."
+  - "Une seule route proxy à liste blanche couvre le solde, les virements et les paramètres fiscaux de chaque compte connecté."
+  - "Si l’annulation d’un transfert échoue lors d’un remboursement, le montant devient un crédit sur le compte du prestataire, déduit de son prochain transfert ; le client est quand même remboursé."
+  - "Concevez le parcours de remboursement avant le parcours de paiement : c’est dans les remboursements que les plateformes de paiement cassent."
 ---
 
 Nous avons tous déjà intégré Stripe. On ajoute un PaymentElement, on appelle `paymentIntents.create`, on gère le webhook, et c’est terminé.

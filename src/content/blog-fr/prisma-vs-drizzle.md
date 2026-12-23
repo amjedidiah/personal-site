@@ -3,6 +3,11 @@
 reviewed: false
 title: "Prisma ou Drizzle : pourquoi je choisis l’ORM le plus léger"
 description: "Une comparaison concrète de Prisma et Drizzle, et pourquoi la couche fine et proche du SQL de Drizzle l’emporte pour la plupart des back-ends TypeScript que je construis."
+summary:
+  - "Prisma fait abstraction du SQL ; Drizzle, c’est du SQL typé, sans étape de génération et avec un cœur d’environ 7,4 Ko."
+  - "Pour les requêtes précises, comme attribuer la dernière place en une seule instruction, Drizzle se lit comme le SQL qu’il exécute."
+  - "Prisma garde l’avantage pour les équipes qui maîtrisent mal le SQL, les écritures imbriquées et les migrations guidées."
+  - "Pour un nouveau back-end TypeScript, mon choix par défaut est Drizzle, si vous êtes à l’aise avec le SQL."
 ---
 
 Nous avons peut-être tous choisi un ORM de la même façon : celui du dernier tutoriel suivi.  
