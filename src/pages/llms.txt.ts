@@ -32,6 +32,7 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     link('Home', url('/'), 'current work, availability, featured projects and articles'),
     link('About', url('/about'), 'background, experience, credentials, client recommendations'),
+    link('Rescue', url('/rescue'), 'fixed-price fixes for broken apps and automations'),
     link('Projects', url('/projects'), 'all case studies'),
     link('Blog', url('/blog'), 'all articles'),
     '',

@@ -425,6 +425,8 @@ const brandLetters = ['a', 'm', 'j', 'e', 'd', 'i', 'd', 'i', 'a', 'h'];
       headers.forEach((header) => {
         if (!header.offsetWidth) return;
         header.classList.toggle('is-scrolled', window.scrollY > 8);
+        // RescueBanner sticks right below; the phone header can wrap to two rows.
+        document.documentElement.style.setProperty('--header-height', `${header.offsetHeight}px`);
         const edge = header.getBoundingClientRect().bottom + 1;
         const beneath = document.elementFromPoint(window.innerWidth / 2, edge);
         const section = beneath?.closest('main > section');

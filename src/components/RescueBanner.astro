@@ -1,0 +1,92 @@
+---
+// The fixed-price offer, one slim line under the header on every page but its own.
+// It stays pinned with the header, except on pages that already pin their own
+// bar (project and blog listings, case studies, articles) and on short screens:
+// there it sits at the top and scrolls away, leaving the space to the content.
+import { ArrowRight } from '@lucide/astro';
+import { localePath, stripLocale, toLocale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
+
+const locale = toLocale(Astro.currentLocale);
+const { banner } = useTranslations(locale).rescue;
+const path = stripLocale(Astro.url.pathname);
+const hidden = /^\/rescue(\/|$)/.test(path);
+const sticky = !/^\/(projects|blog)(\/|$)/.test(path);
+---
+
+{!hidden && (
+  <a class:list={['rescue-banner', { 'rescue-banner--sticky': sticky }]} href={localePath(locale, '/rescue')}>
+    <span class="rescue-banner-inner">
+      <strong>{banner.title}</strong>{' '}
+      <span class="rescue-banner-detail">{banner.detail}</span>{' '}
+      <span class="rescue-banner-action">{banner.action} <ArrowRight size={14} strokeWidth={2.2} aria-hidden="true" /></span>
+    </span>
+  </a>
+)}
+
+<style>
+  .rescue-banner {
+    display: block;
+    flex: none;
+    color: var(--bg);
+    background: var(--accent);
+    font-family: var(--font-sans);
+    touch-action: manipulation;
+    transition: background-color 150ms ease;
+  }
+  .rescue-banner:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--accent) 85%, var(--fg)); opacity: 1; }
+  .rescue-banner:focus-visible { outline: 2px solid var(--bg); outline-offset: -4px; }
+  .rescue-banner-inner {
+    display: flex;
+    align-items: center;
+    gap: .5rem 1rem;
+    max-width: var(--max-w);
+    min-height: 48px;
+    margin: 0 auto;
+    padding: .25rem var(--gutter);
+    line-height: 1.25;
+  }
+  strong { font-size: 1.05rem; font-weight: 700; letter-spacing: -.01em; }
+  .rescue-banner-detail { font-size: .9rem; }
+  .rescue-banner-action {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: .4rem;
+    margin-inline-start: auto;
+    padding: .5em .9em;
+    border-radius: 2px;
+    color: var(--accent);
+    background: var(--bg);
+    font: 600 .78rem/1.3 var(--font-mono);
+  }
+  .rescue-banner-action :global(svg) { flex-shrink: 0; transition: transform 150ms ease; }
+  .rescue-banner:is(:hover, :focus-visible) .rescue-banner-action :global(svg) { transform: translateX(3px); }
+
+  @media (max-width: 860px) {
+    .rescue-banner-detail { display: none; }
+  }
+  @media (max-width: 639px) {
+    .rescue-banner-inner { gap: .5rem; min-height: 44px; }
+    strong { font-size: .88rem; }
+    .rescue-banner-action { padding: .45em .65em; font-size: .72rem; }
+  }
+
+  @media (max-width: 380px) {
+    strong { font-size: .82rem; }
+  }
+
+  /* Nav.astro keeps --header-height exact when the phone header wraps to two rows. */
+  @media (min-height: 501px) {
+    .rescue-banner--sticky {
+      position: sticky;
+      top: var(--header-height, calc(3.5rem + 1px));
+      z-index: 90;
+    }
+    /* Section links (/about#contact) stop below the header and the banner. */
+    :global(html:has(.rescue-banner--sticky)) { scroll-padding-top: calc(var(--header-height, 3.5rem) + 48px + 1rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rescue-banner, .rescue-banner-action :global(svg) { transition: none; }
+  }
+</style>
