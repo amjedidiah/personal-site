@@ -1,0 +1,192 @@
+---
+// Fixed-price fixes for broken apps and automations. Copy and prices live in
+// src/i18n/ui.ts; the proof is reused from the blog and testimonials data.
+import Base from '../layouts/Base.astro';
+import Testimonials from '../components/Testimonials.astro';
+import { ArrowRight } from '@lucide/astro';
+import { clientTestimonials } from '../data/testimonials';
+import { localePath, toLocale } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
+import { getPosts } from '../lib/blog';
+
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const rescue = t.rescue;
+const caseStudyId = 'stripe-connect-contractor-platform-architecture';
+const caseStudy = (await getPosts(locale)).find((post) => post.id === caseStudyId);
+if (!caseStudy) throw new Error(`Rescue page: case study "${caseStudyId}" not found`);
+const caseStudyHref = localePath(locale, `/blog/${caseStudy.id}`);
+const caseStudyLang = caseStudy.translated ? undefined : 'en';
+const demoSrc = '/order-automation-demo.mp4';
+const email = `mailto:imunacode@gmail.com?subject=${encodeURIComponent(rescue.emailSubject)}`;
+---
+
+<Base title={rescue.title} description={`${rescue.heading} ${rescue.lede}`}>
+  <div class="rescue">
+    <header class="rescue-hero">
+      <h1>{rescue.heading}</h1>
+      <p class="rescue-lede">{rescue.lede}</p>
+    </header>
+
+    <section aria-labelledby="packages-title">
+      <h2 id="packages-title">{rescue.packagesTitle}</h2>
+      <ul class="packages">
+        {rescue.packages.map((item) => (
+          <li class="card package">
+            <h3>{item.name}</h3>
+            <p class="package-price">{item.price}</p>
+            <p class="package-detail">{item.detail}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="proof-title">
+      <h2 id="proof-title">{rescue.proofTitle}</h2>
+      <article class="card case-study">
+        <p class="card-label">{rescue.caseStudy}</p>
+        <h3 lang={caseStudyLang}><a href={caseStudyHref}>{caseStudy.data.title}</a></h3>
+        <p class="case-study-description" lang={caseStudyLang}>{caseStudy.data.description}</p>
+        <a class="case-study-link" href={caseStudyHref}>
+          {rescue.readCaseStudy}<span class="visually-hidden">: <span lang={caseStudyLang}>{caseStudy.data.title}</span></span>
+          <ArrowRight size={14} strokeWidth={1.8} aria-hidden="true" />
+        </a>
+      </article>
+      <Testimonials items={clientTestimonials} />
+    </section>
+
+    <section aria-labelledby="demo-title">
+      <h2 id="demo-title">{rescue.demoTitle}</h2>
+      <figure class="demo">
+        {/* #t makes iOS Safari paint a first frame instead of an empty box. */}
+        <figcaption><strong class="card-label">{rescue.demoLabel}</strong> <span>{rescue.demoCaption}</span></figcaption>
+        <video src={`${demoSrc}#t=0.1`} controls playsinline preload="metadata" loading="lazy" width="1280" height="720" aria-label={rescue.demoVideoLabel}>
+          <a href={demoSrc} download>{rescue.demoFallback}</a>
+        </video>
+      </figure>
+    </section>
+
+    <section class="rescue-contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">{rescue.contactTitle}</h2>
+      <p class="contact-headline">{rescue.contactHeadline}</p>
+      <p class="contact-copy">{rescue.contactCopy}</p>
+      <a class="contact-button" href={email}>{rescue.emailMe}</a>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .rescue { --rescue-muted: color-mix(in srgb, var(--dim) 80%, var(--fg)); overflow-wrap: anywhere; }
+  .rescue section { margin-bottom: clamp(3rem, 6vw, 4.5rem); }
+  .rescue section:last-child { margin-bottom: 0; }
+  .rescue h2 { color: var(--rescue-muted); }
+  .rescue-hero { max-width: 58rem; margin-bottom: clamp(3rem, 6vw, 4.5rem); }
+  .rescue-hero h1 {
+    margin-bottom: 1.5rem;
+    font-size: clamp(2rem, 4.4vw, 3.6rem);
+    line-height: 1.06;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+  }
+  .rescue-lede {
+    color: var(--rescue-muted);
+    font: 400 clamp(1rem, 1.6vw, 1.2rem)/1.7 var(--font-sans);
+    text-wrap: pretty;
+  }
+
+  .card {
+    padding: clamp(1.25rem, 2vw, 1.75rem);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--surface) 30%, var(--bg));
+  }
+  .card-label {
+    color: var(--accent);
+    font: 600 .68rem/1.35 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .packages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(.875rem, 1.5vw, 1.25rem);
+    padding: 0;
+    list-style: none;
+  }
+  .package h3 { font: 600 1.02rem/1.3 var(--font-sans); letter-spacing: -.01em; }
+  .package-price {
+    margin: .5rem 0 .75rem;
+    color: var(--fg);
+    font: 600 clamp(1.85rem, 3vw, 2.4rem)/1.1 var(--font-sans);
+    letter-spacing: -.035em;
+  }
+  .package-detail { color: var(--rescue-muted); font-size: .95rem; line-height: 1.6; }
+
+  .case-study { margin-bottom: clamp(.875rem, 1.5vw, 1.25rem); }
+  .case-study h3 {
+    max-width: 34ch;
+    margin: .85rem 0 .65rem;
+    font: 600 clamp(1.25rem, 2.2vw, 1.65rem)/1.2 var(--font-sans);
+    letter-spacing: -.03em;
+    text-wrap: balance;
+  }
+  .case-study h3 a { color: inherit; }
+  .case-study h3 a:is(:hover, :focus-visible) { color: var(--accent); opacity: 1; }
+  .case-study-description { max-width: 62ch; color: var(--rescue-muted); font-size: .95rem; line-height: 1.65; }
+  .case-study-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 44px;
+    margin-top: .65rem;
+    font: .8rem/1.4 var(--font-mono);
+    touch-action: manipulation;
+  }
+  .case-study-link:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .22em; opacity: 1; }
+  .case-study-link :global(svg) { flex-shrink: 0; }
+
+  .demo { max-width: 60rem; margin: 0; }
+  .demo figcaption { margin-bottom: .85rem; color: var(--rescue-muted); font-size: .95rem; line-height: 1.6; }
+  .demo .card-label { margin-inline-end: .5rem; }
+  .demo video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+  }
+  .demo video:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .contact-headline {
+    color: var(--fg);
+    font: 600 clamp(1.2rem, 2.5vw, 1.75rem)/1.15 var(--font-sans);
+    letter-spacing: -.035em;
+  }
+  .contact-copy { margin: .65rem 0 1.35rem; color: var(--rescue-muted); }
+  .contact-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: .65em 1.3em;
+    border-radius: 2px;
+    color: var(--bg);
+    background: var(--accent);
+    font: 600 .8rem/1.7 var(--font-mono);
+    touch-action: manipulation;
+    transition: background-color 150ms ease;
+  }
+  .contact-button:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--accent) 85%, var(--fg)); opacity: 1; }
+
+  @media (max-width: 760px) {
+    .packages { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .contact-button { display: flex; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .contact-button { transition: none; }
+  }
+</style>

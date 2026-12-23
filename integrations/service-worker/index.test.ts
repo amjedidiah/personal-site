@@ -21,6 +21,10 @@ describe('isPrecacheable', () => {
     }
   });
 
+  test('leaves video to the network', () => {
+    expect(isPrecacheable('order-automation-demo.mp4')).toBe(false);
+  });
+
   test('skips the worker, 404 page, social card, dotfiles and source maps', () => {
     for (const file of ['sw.js', '404.html', 'og.png', 'robots.txt', 'llms.txt', '.DS_Store', '.well-known/security.txt', 'covers/fr/post.png', '_astro/motion.js.map']) {
       expect(isPrecacheable(file)).toBe(false);

@@ -11,7 +11,8 @@ const templateDir = path.dirname(fileURLToPath(import.meta.url));
 const EXCLUDED_FILES = new Set(['sw.js', '404.html', 'og.png', 'robots.txt', 'llms.txt']);
 // Photos (and every srcset width of them) are cached on first view by sw.js
 // instead, so a visit doesn't download images the visitor never looks at.
-const LAZY_EXTENSIONS = new Set(['.webp', '.avif', '.jpg', '.jpeg', '.gif']);
+// Video is never cached: it streams from the network when someone plays it.
+const LAZY_EXTENSIONS = new Set(['.webp', '.avif', '.jpg', '.jpeg', '.gif', '.mp4', '.webm']);
 // Most visitors read the English pages, so only those are precached. Translated
 // pages (/fr/...) are cached as they're visited; their offline page is kept so
 // a French reader never falls back to English.
