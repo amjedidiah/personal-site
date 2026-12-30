@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { SEASON_STORAGE_KEY, countryOf, easter, seasonFor, seasonScript, seasons, thanksgiving, type Country } from './season';
+import { DRIFT_OPACITY, SEASON_STORAGE_KEY, countryOf, easter, seasonFor, seasonScript, seasons, thanksgiving, type Country } from './season';
 
 const countries: Array<Country | null> = ['nigeria', 'uk', 'us', null];
 const on = (year: number, month: number, day: number, country: Country | null, hour = 12) =>
@@ -96,6 +96,14 @@ describe('holiday colours', () => {
           ...['fg', 'dim', 'accent', 'project-founder', 'project-client', 'project-oss'].flatMap((text) => [[text, 'bg'], [text, 'surface']]),
           ['on-fill', 'fill'], ['on-fill', 'fill-hover'],
         ];
+        const page = channels(look.page);
+        for (const colour of season.drift[theme]) {
+          const piece = channels(colour).map((channel, index) => channel * DRIFT_OPACITY[theme] + page[index] * (1 - DRIFT_OPACITY[theme]));
+          for (const text of ['fg', 'dim', 'accent', 'project-founder', 'project-client', 'project-oss']) {
+            const ratio = contrast(resolve(`var(--${text})`, tokens), piece);
+            if (ratio < 4.5) failures.push(`${season.id} ${theme}: ${text} over a drifting ${colour} is ${ratio.toFixed(2)}:1`);
+          }
+        }
         for (const [text, background] of pairs) {
           const ratio = contrast(resolve(`var(--${text})`, tokens), resolve(`var(--${background})`, tokens));
           if (ratio < 4.5) failures.push(`${season.id} ${theme}: ${text} on ${background} is ${ratio.toFixed(2)}:1`);

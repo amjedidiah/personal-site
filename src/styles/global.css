@@ -99,9 +99,9 @@
   --dim: color-mix(in srgb, var(--fg) 74%, var(--bg));
   --surface: color-mix(in srgb, var(--bg) 50%, #ffffff);
   --border: color-mix(in srgb, var(--bg) 82%, var(--accent));
-  --project-founder: #0860c4;
-  --project-client: #17702f;
-  --project-oss: #7443cf;
+  --project-founder: #0757b3;
+  --project-client: #14632a;
+  --project-oss: #6a39c6;
 }
 :root[data-season][data-theme="dark"] {
   --bg: var(--season-page-dark);
@@ -114,6 +114,9 @@
   --border: color-mix(in srgb, var(--bg) 84%, #ffffff);
   --imprint-highlight: color-mix(in srgb, var(--bg) 82%, #ffffff);
   --imprint-shadow: color-mix(in srgb, var(--bg) 50%, #000000);
+  --project-founder: #a5d0ff;
+  --project-client: #7ee08f;
+  --project-oss: #dcc4ff;
 }
 :root[data-season] {
   --fill-hover: color-mix(in srgb, var(--fill) 88%, #000000);

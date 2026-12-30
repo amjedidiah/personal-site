@@ -33,9 +33,10 @@
     display: block;
     width: 100%;
     fill: var(--on-dark);
+    opacity: var(--opacity-dark);
     animation: season-sway var(--seconds) ease-in-out var(--delay) infinite;
   }
-  :global(:root[data-theme='light']) .season-drift :global(svg) { fill: var(--on-light); }
+  :global(:root[data-theme='light']) .season-drift :global(svg) { fill: var(--on-light); opacity: var(--opacity-light); }
   @media (max-width: 760px) {
     .season-drift :global(span:nth-child(n + 9)) { display: none; }
   }
@@ -54,7 +55,7 @@
 </style>
 
 <script>
-  import { seasons } from '../lib/season';
+  import { DRIFT_OPACITY, seasons } from '../lib/season';
 
   const layer = document.querySelector<HTMLElement>('[data-season-drift]');
   const drift = seasons.find(({ id }) => id === document.documentElement.dataset.holiday)?.drift;
@@ -64,8 +65,10 @@
     // The same scattering each time, evenly spread because 0.618 never lands twice on one spot.
     const spread = (index: number, by: number) => ((index + 1) * by) % 1;
     layer.toggleAttribute('data-rises', Boolean(drift.rises));
+    layer.style.setProperty('--opacity-dark', String(DRIFT_OPACITY.dark));
+    layer.style.setProperty('--opacity-light', String(DRIFT_OPACITY.light));
     layer.append(...Array.from({ length: 13 }, (_, index) => {
-      const scale = 0.55 + spread(index, 0.377) * 0.9;
+      const scale = 0.55 + spread(index, 0.377) * 0.5;
       const seconds = 13 + spread(index, 0.731) * 14;
       const piece = document.createElement('span');
       const values = {
@@ -83,7 +86,6 @@
 
       const svg = document.createElementNS(svgNamespace, 'svg');
       svg.setAttribute('viewBox', '0 0 24 24');
-      svg.setAttribute('opacity', String(0.2 + scale * 0.3));
       const path = document.createElementNS(svgNamespace, 'path');
       path.setAttribute('d', drift.path);
       svg.append(path);

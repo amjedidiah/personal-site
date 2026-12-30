@@ -15,6 +15,9 @@ export interface Look {
 
 export const SEASON_STORAGE_KEY = 'amjed-season';
 
+/** How solid the drifting pieces are: faint enough to read text over (season.test.ts checks). */
+export const DRIFT_OPACITY = { dark: 0.14, light: 0.22 };
+
 export interface Season {
   id: string;
   /** Opens the home page's introduction. */
@@ -90,7 +93,7 @@ export const seasons: Season[] = [
     days: { first: [10, 25], last: [10, 31] },
     dark: { page: '#110a16', accent: '#ff9a2e', fill: '#ff7a00', onFill: '#160c1c' },
     light: { page: '#fff5e8', accent: '#6a2a9a', fill: '#ff8a1f', onFill: '#1d1024' },
-    drift: { path: 'M12 8 13.5 5.5 14 8.5C17 6 20 6 24 8 21 9 20 11 20 14 18 12.5 16 13 14.5 14L12 19 9.5 14C8 13 6 12.5 4 14 4 11 3 9 0 8 4 6 7 6 10 8.5L10.5 5.5Z', dark: ['#5b3a68', '#ff9a3c'], light: ['#4a3352', '#ef8b34'], size: 1.6 },
+    drift: { path: 'M12 8 13.5 5.5 14 8.5C17 6 20 6 24 8 21 9 20 11 20 14 18 12.5 16 13 14.5 14L12 19 9.5 14C8 13 6 12.5 4 14 4 11 3 9 0 8 4 6 7 6 10 8.5L10.5 5.5Z', dark: ['#5b3a68', '#ff9a3c'], light: ['#8a6d96', '#ef8b34'], size: 1.6 },
   },
   {
     id: 'bonfire-night',
