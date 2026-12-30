@@ -110,13 +110,13 @@
   overflow-wrap: anywhere;
 }
 .listing-filter-sheet-footer .listing-filter-sheet-show {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--bg);
+  background: var(--fill);
+  border-color: var(--fill);
+  color: var(--on-fill);
 }
 .listing-filter-sheet-header button:hover,
 .listing-filter-sheet-clear:hover { border-color: var(--accent); color: var(--accent); }
-.listing-filter-sheet-show:hover { background: color-mix(in srgb, var(--accent) 85%, var(--fg)); }
+.listing-filter-sheet-show:hover { background: var(--fill-hover); }
 .listing-filter-sheet button:active { filter: brightness(.92); }
 .listing-filter-sheet button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .listing-filter-sheet-show:focus-visible { outline-offset: 4px; }

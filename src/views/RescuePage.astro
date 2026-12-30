@@ -172,13 +172,13 @@ const email = `mailto:imunacode@gmail.com?subject=${encodeURIComponent(rescue.em
     min-height: 44px;
     padding: .65em 1.3em;
     border-radius: 2px;
-    color: var(--bg);
-    background: var(--accent);
+    color: var(--on-fill);
+    background: var(--fill);
     font: 600 .8rem/1.7 var(--font-mono);
     touch-action: manipulation;
     transition: background-color 150ms ease;
   }
-  .contact-button:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--accent) 85%, var(--fg)); opacity: 1; }
+  .contact-button:is(:hover, :focus-visible) { background: var(--fill-hover); opacity: 1; }
 
   @media (max-width: 760px) {
     .packages { grid-template-columns: minmax(0, 1fr); }

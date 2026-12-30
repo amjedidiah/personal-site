@@ -4,10 +4,12 @@ import Footer from '../components/Footer.astro';
 import OfflineNotice from '../components/OfflineNotice.astro';
 import BackToTop from '../components/BackToTop.astro';
 import RescueBanner from '../components/RescueBanner.astro';
+import SeasonDrift from '../components/SeasonDrift.astro';
 import { Font } from 'astro:assets';
 import '../styles/global.css';
+import '../styles/motion.css';
 import { getProfile } from '../data/profile';
-import { supportsMotionPreference } from '../lib/motion';
+import { seasonScript } from '../lib/season';
 import { locales, localePath, ogLocale, toLocale, type Locale } from '../i18n/config';
 import { useTranslations } from '../i18n/ui';
 import { personNode, serializeJsonLd, websiteNode, type JsonLdNode } from '../lib/structured-data';
@@ -26,6 +28,8 @@ interface Props {
   hreflang?: boolean;
   /** Page-specific schema.org nodes, added to the site and author nodes every page carries. */
   structuredData?: JsonLdNode[];
+  /** Whether a holiday's snow or leaves drift behind the page. Off for long reading. */
+  drift?: boolean;
   /** Link-preview image (1200×630); defaults to the site card, /og.png. */
   socialImage?: { src: string; alt: string; type: 'image/png' | 'image/jpeg' | 'image/webp' };
 }
@@ -41,6 +45,7 @@ const {
   alternates = Object.fromEntries(locales.map((code) => [code, localePath(code, Astro.url.pathname)])) as Record<Locale, string>,
   hreflang = true,
   structuredData = [],
+  drift = true,
   socialImage,
 } = Astro.props;
 // SW_KILL_SWITCH=1 builds ship a self-unregistering sw.js, so pages must stop registering it.
@@ -59,11 +64,11 @@ const socialImageAlt = socialImage?.alt ?? `${profile.name}, ${profile.roles.rep
 ---
 
 <!doctype html>
-<html lang={locale} data-motion-preferences={supportsMotionPreference(Astro.url.pathname) ? '' : undefined}>
+<html lang={locale}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" data-theme-color content="#0a0c10" />
+  <meta name="theme-color" data-theme-color data-dark="#0a0c10" data-light="#ffffff" content="#0a0c10" />
   <script is:inline>
     (() => {
       const root = document.documentElement;
@@ -75,7 +80,7 @@ const socialImageAlt = socialImage?.alt ?? `${profile.name}, ${profile.roles.rep
       try {
         const stored = window.localStorage.getItem('amjed-theme');
         if (stored === 'light' || stored === 'dark') preference = stored;
-        if (root.hasAttribute('data-motion-preferences') && window.localStorage.getItem('amjed-motion') === 'reduce') root.dataset.motion = 'reduce';
+        if (window.localStorage.getItem('amjed-motion') === 'reduce') root.dataset.motion = 'reduce';
       } catch {
         // Storage can be unavailable without preventing theme initialization.
       }
@@ -93,6 +98,8 @@ const socialImageAlt = socialImage?.alt ?? `${profile.name}, ${profile.roles.rep
       );
     })();
   </script>
+  <!-- Holiday colours, by the visitor's own date. After the theme script, which it builds on. -->
+  <script is:inline set:html={seasonScript(locale)} />
   <script is:inline>
     // Chrome can fire this before module scripts run, so hold on to it here.
     // preventDefault stops the automatic mini-infobar; PreferencesMenu offers
@@ -150,6 +157,7 @@ const socialImageAlt = socialImage?.alt ?? `${profile.name}, ${profile.roles.rep
   <div class="page-progress" data-page-progress aria-hidden="true">
     <span></span>
   </div>
+  {drift && <SeasonDrift />}
   <OfflineNotice />
   <Nav alternates={alternates} />
   <RescueBanner />

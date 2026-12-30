@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import HeroScene from '../components/HeroScene.astro';
 import ProjectDiagram from '../components/ProjectDiagram.astro';
-import '../styles/motion.css';
 import ProgressiveImage from '../components/ProgressiveImage.astro';
 import { getProfile } from '../data/profile';
 import { getExternalPosts, getPosts } from '../lib/blog';
@@ -63,7 +62,16 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
     </div>
     <HeroScene />
     <div class="hero-copy">
-      <p class="hero-lede">{profile.delivery}</p>
+      <p class="hero-lede"><strong class="hero-greeting" data-greeting-slot></strong>{' '}{profile.delivery}</p>
+      <script is:inline>
+        // Runs before the line below is painted, so the greeting never shifts the page.
+        (() => {
+          const text = document.documentElement.dataset.holidayGreeting;
+          const greeting = document.querySelector('[data-greeting-slot]');
+          if (!text || !greeting) return;
+          greeting.textContent = text;
+        })();
+      </script>
       <div class="hero-actions">
         <a
           class="btn-primary hero-contact"
@@ -361,18 +369,20 @@ const projectInquiryWhatsApp = `https://wa.me/2348165972229?text=${encodeURIComp
     line-height: 1.7; max-width: 40ch;
     margin-bottom: 1.5rem; font-weight: 400;
   }
+  .hero-greeting { display: none; color: var(--accent); font-weight: 600; }
+  :global(:root[data-season]) .hero-greeting { display: inline; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: .8rem; }
   /* buttons */
   .btn-primary {
     display: inline-flex; align-items: center; justify-content: center;
     min-height: 44px;
     font-family: var(--font-mono);
-    color: var(--bg); background: var(--accent);
+    color: var(--on-fill); background: var(--fill);
     padding: .65em 1.3em; border-radius: 2px;
     font-size: .8rem; font-weight: 600;
     transition: background-color 150ms ease, transform 100ms ease;
   }
-  .btn-primary:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--accent) 85%, var(--fg)); color: var(--bg); opacity: 1; }
+  .btn-primary:is(:hover, :focus-visible) { background: var(--fill-hover); color: var(--on-fill); opacity: 1; }
   .btn-primary:active, .btn-ghost:active { transform: translateY(1px); }
   .btn-ghost {
     display: inline-flex; align-items: center; justify-content: center;

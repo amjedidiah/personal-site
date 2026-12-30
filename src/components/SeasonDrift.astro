@@ -1,0 +1,94 @@
+---
+// Snow, petals, sparks: whatever the season sends past, behind the page.
+// Base.astro leaves it out of articles and case studies.
+// Empty outside a holiday (src/lib/season.ts), and hidden when the holiday look is
+// off or motion is reduced.
+---
+
+<div class="season-drift" data-season-drift aria-hidden="true"></div>
+
+<style>
+  .season-drift {
+    display: none;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 100lvh;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  /* Transforms only, so the browser can move the pieces without repainting. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root[data-season]:not([data-motion='reduce'])) .season-drift { display: block; }
+  }
+  .season-drift :global(span) {
+    position: absolute;
+    top: 0;
+    left: var(--left);
+    width: var(--size);
+    animation: season-fall var(--seconds) linear var(--delay) infinite;
+  }
+  .season-drift[data-rises] :global(span) { animation-direction: reverse; }
+  .season-drift :global(svg) {
+    display: block;
+    width: 100%;
+    fill: var(--on-dark);
+    animation: season-sway var(--seconds) ease-in-out var(--delay) infinite;
+  }
+  :global(:root[data-theme='light']) .season-drift :global(svg) { fill: var(--on-light); }
+  @media (max-width: 760px) {
+    .season-drift :global(span:nth-child(n + 9)) { display: none; }
+  }
+  @media print {
+    .season-drift { display: none !important; }
+  }
+  @keyframes season-fall {
+    from { transform: translateY(-3rem); }
+    to { transform: translateY(calc(100lvh + 3rem)); }
+  }
+  @keyframes season-sway {
+    from { transform: translateX(calc(var(--sway) * -1)); }
+    50% { transform: translateX(var(--sway)) rotate(calc(var(--turn) / 2)); }
+    to { transform: translateX(calc(var(--sway) * -1)) rotate(var(--turn)); }
+  }
+</style>
+
+<script>
+  import { seasons } from '../lib/season';
+
+  const layer = document.querySelector<HTMLElement>('[data-season-drift]');
+  const drift = seasons.find(({ id }) => id === document.documentElement.dataset.holiday)?.drift;
+
+  if (layer && drift) {
+    const svgNamespace = 'http://www.w3.org/2000/svg';
+    // The same scattering each time, evenly spread because 0.618 never lands twice on one spot.
+    const spread = (index: number, by: number) => ((index + 1) * by) % 1;
+    layer.toggleAttribute('data-rises', Boolean(drift.rises));
+    layer.append(...Array.from({ length: 13 }, (_, index) => {
+      const scale = 0.55 + spread(index, 0.377) * 0.9;
+      const seconds = 13 + spread(index, 0.731) * 14;
+      const piece = document.createElement('span');
+      const values = {
+        '--left': `${spread(index, 0.618) * 100}%`,
+        '--size': `${drift.size * scale * 1.3}rem`,
+        '--sway': `${1.5 + spread(index, 0.283) * 3.5}rem`,
+        '--turn': index % 2 ? '1turn' : '-1turn',
+        '--seconds': `${seconds}s`,
+        // Negative, so the sky is already full when the page opens.
+        '--delay': `${-spread(index, 0.459) * seconds}s`,
+        '--on-dark': drift.dark[index % drift.dark.length],
+        '--on-light': drift.light[index % drift.light.length],
+      };
+      for (const [name, value] of Object.entries(values)) piece.style.setProperty(name, value);
+
+      const svg = document.createElementNS(svgNamespace, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('opacity', String(0.2 + scale * 0.3));
+      const path = document.createElementNS(svgNamespace, 'path');
+      path.setAttribute('d', drift.path);
+      svg.append(path);
+      piece.append(svg);
+      return piece;
+    }));
+  }
+</script>

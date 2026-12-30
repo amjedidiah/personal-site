@@ -15,7 +15,6 @@ import Testimonials from '../components/Testimonials.astro';
 import { testimonials } from '../data/testimonials';
 import '../styles/reading.css';
 import '../styles/article-motion.css';
-import '../styles/motion.css';
 
 interface Props {
   project: LocalizedProject;
@@ -49,6 +48,7 @@ const tocHeadings = headings.filter((heading) => heading.depth === 2);
 ---
 
 <Base
+  drift={false}
   title={t.seo.caseStudyTitle(project.data.title)}
   description={project.data.description}
   structuredData={structuredData}

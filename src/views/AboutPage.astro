@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import CountUp from '../components/CountUp.astro';
-import '../styles/motion.css';
 import { getCurrent } from '../data/current';
 import { getProfile } from '../data/profile';
 import { localePath, toLocale } from '../i18n/config';
@@ -259,8 +258,8 @@ const newTab = t.meta.newTab;
     touch-action: manipulation;
     transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
   }
-  .about-facts-cv { background: var(--accent); color: var(--bg); }
-  .about-facts-cv:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--accent) 85%, var(--fg)); color: var(--bg); opacity: 1; }
+  .about-facts-cv { background: var(--fill); color: var(--on-fill); }
+  .about-facts-cv:is(:hover, :focus-visible) { background: var(--fill-hover); color: var(--on-fill); opacity: 1; }
   .about-facts-email { border: 1px solid var(--border); color: var(--fg); font-weight: 400; }
   .about-facts-email:is(:hover, :focus-visible) { border-color: var(--accent); color: var(--accent); opacity: 1; }
   @media (max-width: 639px) {

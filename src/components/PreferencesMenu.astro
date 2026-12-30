@@ -1,6 +1,5 @@
 ---
-// Site preferences, in the header on desktop and mobile. Implemented motion
-// routes share a group alongside theme; other routes retain their theme control.
+// Site preferences, in the header on desktop and mobile.
 // Each group below has a handler with the same id in the script.
 //
 // How this should grow:
@@ -14,7 +13,6 @@
 // - Outgrows a menu: add a /settings page linked from this menu and from the
 //   footer. It still doesn't need a tab; the bottom tabs are for content.
 import { SlidersHorizontal, SunMoon } from '@lucide/astro';
-import { supportsMotionPreference } from '../lib/motion';
 import { localeNames, locales, toLocale, type Locale } from '../i18n/config';
 import { useTranslations } from '../i18n/ui';
 
@@ -35,6 +33,8 @@ interface PreferenceGroup {
   /** Trigger icon while this is the only group. */
   icon: typeof SunMoon;
   options: Array<{ value: string; label: string }>;
+  /** Rendered hidden; the script shows it when there is something to choose. */
+  hidden?: boolean;
 }
 
 const groups: PreferenceGroup[] = [
@@ -50,8 +50,16 @@ const groups: PreferenceGroup[] = [
   },
 ];
 
-const hasMotionPreference = supportsMotionPreference(Astro.url.pathname);
-if (hasMotionPreference) groups.push({
+// Only during a holiday (src/lib/season.ts), so the choice always has a visible effect.
+groups.push({
+  id: 'season', label: t.preferences.season.label, icon: SlidersHorizontal, hidden: true,
+  options: [
+    { value: 'on', label: t.preferences.season.on },
+    { value: 'off', label: t.preferences.season.off },
+  ],
+});
+
+groups.push({
   id: 'motion', label: t.preferences.motion.label, icon: SlidersHorizontal,
   options: [
     { value: 'system', label: t.preferences.motion.system },
@@ -61,19 +69,19 @@ if (hasMotionPreference) groups.push({
 
 // Language is a group too (links, not settings), so with more than one locale
 // the menu always takes its multi-group form.
-const single = groups.length === 1 && locales.length < 2;
+const single = groups.filter((group) => !group.hidden).length === 1 && locales.length < 2;
 const TriggerIcon = single ? groups[0].icon : SlidersHorizontal;
 const triggerLabel = single ? t.preferences.single : t.preferences.multiple;
 let optionIndex = 0;
 ---
 
-<details class="preferences-menu" data-preferences-menu data-motion-preferences={hasMotionPreference ? '' : undefined} data-close-on-select={single ? '' : undefined}>
+<details class="preferences-menu" data-preferences-menu data-close-on-select={single ? '' : undefined}>
   <summary aria-label={triggerLabel} data-preferences-trigger data-trigger-label={triggerLabel}>
     <TriggerIcon size={17} stroke-width={2} aria-hidden="true" />
   </summary>
   <div class="preferences-panel">
     {groups.map((group) => (
-      <div class="preferences-group" role="group" aria-label={t.preferences.groupOptions(group.label)} data-preference-group={group.id}>
+      <div class="preferences-group" role="group" aria-label={t.preferences.groupOptions(group.label)} data-preference-group={group.id} hidden={group.hidden}>
         {!single && <p class="preferences-group-label" aria-hidden="true">{group.label}</p>}
         {group.options.map((option) => (
           <button
@@ -116,7 +124,8 @@ let optionIndex = 0;
 </details>
 
 <style>
-  :global(:root:not(.has-js)) .preferences-menu[data-motion-preferences] { display: none; }
+  /* Without JavaScript only the language links work, so only they show. */
+  :global(:root:not(.has-js)) .preferences-group[data-preference-group] { display: none; }
   .preferences-menu {
     position: relative;
     display: block;
@@ -151,6 +160,8 @@ let optionIndex = 0;
     z-index: 2;
     display: grid;
     min-width: 8rem;
+    max-height: calc(100dvh - 5rem);
+    overflow-y: auto;
     padding: .3rem;
     border: 1px solid var(--border);
     border-radius: 6px;
@@ -276,6 +287,7 @@ let optionIndex = 0;
     readMotionPreference, writeMotionPreference, prefersReducedMotion,
     type MotionPreference,
   } from '../lib/motion';
+  import { SEASON_STORAGE_KEY } from '../lib/season';
   import {
     THEME_CHANGE_EVENT,
     THEME_STORAGE_KEY,
@@ -307,7 +319,6 @@ let optionIndex = 0;
   const themeRoot = document.documentElement;
   const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const themeColors = { dark: '#0a0c10', light: '#ffffff' };
   let themePreference = readThemePreference(getStorage());
   let themeTransitionTimer = 0;
 
@@ -326,12 +337,38 @@ let optionIndex = 0;
     themeRoot.dataset.theme = resolvedTheme;
     themeRoot.dataset.themePreference = preference;
     themeRoot.style.colorScheme = resolvedTheme;
-    document.querySelector('[data-theme-color]')?.setAttribute('content', themeColors[resolvedTheme]);
+    // The browser's own bar matches the page: the holiday's colour, or the usual one from Base.astro.
+    const themeColor = document.querySelector<HTMLMetaElement>('[data-theme-color]');
+    const barColor = themeRoot.dataset.season
+      ? themeRoot.style.getPropertyValue(`--season-page-${resolvedTheme}`)
+      : themeColor?.dataset[resolvedTheme];
+    if (themeColor && barColor) themeColor.content = barColor;
     syncMenus();
     document.dispatchEvent(new CustomEvent(THEME_CHANGE_EVENT, {
       detail: { preference, resolvedTheme },
     }));
   };
+
+  // Holiday look. seasonScript (src/lib/season.ts) has already named today's holiday, if any.
+  function readSeasonOff() {
+    try { return getStorage()?.getItem(SEASON_STORAGE_KEY) === 'off'; } catch { return false; }
+  }
+  function applySeason(on: boolean, persist: boolean) {
+    const { holiday } = themeRoot.dataset;
+    if (!holiday) return;
+    if (persist) {
+      try {
+        if (on) getStorage()?.removeItem(SEASON_STORAGE_KEY);
+        else getStorage()?.setItem(SEASON_STORAGE_KEY, 'off');
+      } catch { /* The choice still holds for this page. */ }
+    }
+    if (on) themeRoot.dataset.season = holiday;
+    else delete themeRoot.dataset.season;
+    applyTheme(themePreference, false, persist);
+  }
+  document.querySelectorAll<HTMLElement>('[data-preference-group="season"]').forEach((group) => {
+    group.hidden = !themeRoot.dataset.holiday;
+  });
 
   let motionPreference = readMotionPreference(getStorage());
   function applyMotion(value: MotionPreference, persist = false) {
@@ -354,6 +391,10 @@ let optionIndex = 0;
         if (value === 'system' || value === 'reduce') applyMotion(value, true);
       },
     },
+    season: {
+      current: () => (themeRoot.dataset.season ? 'on' : 'off'),
+      select: (value) => applySeason(value === 'on', true),
+    },
     theme: {
       current: () => themePreference,
       select: (value) => {
@@ -371,7 +412,7 @@ let optionIndex = 0;
         button.setAttribute('aria-pressed', String(current === button.dataset.value));
       });
 
-      const groups = menu.querySelectorAll<HTMLElement>('[data-preference-group]');
+      const groups = menu.querySelectorAll<HTMLElement>('[data-preference-group]:not([hidden])');
       const trigger = menu.querySelector<HTMLElement>('[data-preferences-trigger]');
       if (trigger && groups.length === 1) {
         const current = handlers[groups[0].dataset.preferenceGroup ?? '']?.current();
@@ -463,6 +504,7 @@ let optionIndex = 0;
   });
   window.addEventListener('storage', (event) => {
     if (event.key === THEME_STORAGE_KEY) applyTheme(readThemePreference(getStorage()), false);
+    if (event.key === SEASON_STORAGE_KEY || event.key === null) applySeason(!readSeasonOff(), false);
     if (event.key === MOTION_STORAGE_KEY || event.key === null) applyMotion(readMotionPreference(getStorage()));
   });
 

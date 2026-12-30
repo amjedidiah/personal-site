@@ -81,6 +81,48 @@
   color-scheme: dark;
 }
 
+/* Filled controls: the rescue banner and main buttons. The accent, unless a holiday
+   brings a colour of its own for them. */
+:root {
+  --fill: var(--accent);
+  --on-fill: var(--bg);
+  --fill-hover: color-mix(in srgb, var(--fill) 85%, var(--fg));
+}
+
+/* A holiday (src/lib/season.ts) brings four colours per theme; the rest is mixed from
+   them. season.test.ts reads these blocks and checks that text stays readable. */
+:root[data-season][data-theme="light"] {
+  --bg: var(--season-page-light);
+  --accent: var(--season-accent-light);
+  --fill: var(--season-fill-light);
+  --on-fill: var(--season-on-fill-light);
+  --dim: color-mix(in srgb, var(--fg) 74%, var(--bg));
+  --surface: color-mix(in srgb, var(--bg) 50%, #ffffff);
+  --border: color-mix(in srgb, var(--bg) 82%, var(--accent));
+  --project-founder: #0860c4;
+  --project-client: #17702f;
+  --project-oss: #7443cf;
+}
+:root[data-season][data-theme="dark"] {
+  --bg: var(--season-page-dark);
+  --accent: var(--season-accent-dark);
+  --fill: var(--season-fill-dark);
+  --on-fill: var(--season-on-fill-dark);
+  --fg: color-mix(in srgb, var(--bg) 12%, #ffffff);
+  --dim: color-mix(in srgb, var(--bg) 34%, #ffffff);
+  --surface: color-mix(in srgb, var(--bg) 94%, #ffffff);
+  --border: color-mix(in srgb, var(--bg) 84%, #ffffff);
+  --imprint-highlight: color-mix(in srgb, var(--bg) 82%, #ffffff);
+  --imprint-shadow: color-mix(in srgb, var(--bg) 50%, #000000);
+}
+:root[data-season] {
+  --fill-hover: color-mix(in srgb, var(--fill) 88%, #000000);
+  --glow: color-mix(in srgb, var(--accent) 7%, transparent);
+  --progress-bar: var(--accent);
+  --progress-track: var(--border);
+  --progress-glow: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
 * { margin: 0; box-sizing: border-box; }
 html {
   -webkit-text-size-adjust: 100%;
